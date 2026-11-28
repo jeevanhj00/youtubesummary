@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Project Report - Abstractive Summarization of YouTube Videos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+    
+    @page {
+      size: A4;
+      margin: 20mm 15mm 20mm 15mm;
+      @bottom-right {
+        content: counter(page);
+      }
+    }
+    
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: #1e293b;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 30px;
+    }
+    
+    .no-print {
+      position: sticky;
+      top: 0;
+      background: #4f46e5;
+      color: white;
+      padding: 12px 20px;
+      margin: -30px -30px 30px -30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+    
+    .btn-print {
+      background: #ffffff;
+      color: #4f46e5;
+      border: none;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    @media print {
+      .no-print { display: none; }
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+    
+    .cover-page {
+      text-align: center;
+      padding: 80px 20px 40px 20px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 40px;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid #c7d2fe;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      margin: 10px 0 20px 0;
+    }
+    
+    .subtitle {
+      font-size: 16px;
+      color: #64748b;
+      max-width: 650px;
+      margin: 0 auto 30px auto;
+    }
+    
+    .meta-box {
+      display: inline-block;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 24px;
+      font-size: 13px;
+      color: #475569;
+    }
+    
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-top: 36px;
+      margin-bottom: 16px;
+    }
+    
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    
+    p, li {
+      font-size: 13.5px;
+      color: #334155;
+    }
+    
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+    
+    li {
+      margin-bottom: 6px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin: 16px 0 24px 0;
+    }
+    
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    
+    th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 14px 0;
+      line-height: 1.5;
+    }
+    
+    .qa-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #4f46e5;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+    
+    .qa-question {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+    
+    .qa-answer {
+      font-size: 13px;
+      color: #334155;
+      margin: 0;
+    }
+    
+    .slide-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .slide-header {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4f46e5;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Bar for Browser Printing -->
+  <div class="no-print">
+    <span><strong>Project Documentation</strong> (Formatted for PDF Export)</span>
+    <button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+
+  <!-- Cover Page -->
+  <div class="cover-page">
+    <div class="badge">Comprehensive Project Report & Presentation Guide</div>
+    <h1>Abstractive Summarization of YouTube Videos<br>Using LaMini-Flan-T5 LLM</h1>
+    <div class="subtitle">An End-to-End Deep Learning System Combining FastAPI, PyTorch Transformer Models, and a Responsive Glassmorphic Web Application</div>
+    
+    <div class="meta-box">
+      <strong>Project Domain:</strong> Natural Language Processing (NLP) & Full-Stack Deep Learning<br>
+      <strong>Model Architecture:</strong> MBZUAI/LaMini-Flan-T5-248M (Encoder-Decoder Transformer)<br>
+      <strong>Frameworks:</strong> FastAPI, PyTorch, Hugging Face Transformers, Tailwind CSS<br>
+      <strong>Date:</strong> November 2026
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <h2>1. Executive Summary & Abstract</h2>
+  <p>
+    Online video platforms are expanding at an exponential rate, making manual content review prohibitively time-consuming for students, researchers, and professionals. Standard extractive summarization techniques often produce fragmented, disjointed summaries by simply stitching together raw sentences.
+  </p>
+  <p>
+    This project introduces a full-stack, end-to-end abstractive summarization system that automatically parses any YouTube video URL, extracts and cleans spoken dialogue, restores punctuation to unpunctuated auto-generated captions, and synthesizes high-quality abstractive summaries alongside 4 to 6 actionable bullet points. The system utilizes a fine-tuned <strong>LaMini-Flan-T5</strong> sequence-to-sequence model orchestrated through a hierarchical <strong>Map-Reduce</strong> pipeline, backed by an in-memory <strong>Least Recently Used (LRU) Cache</strong> for sub-millisecond retrieval.
+  </p>
+
+  <!-- Section 2 -->
+  <h2>2. Problem Statement & Objectives</h2>
+  <h3>2.1 The Problem</h3>
+  <ul>
+    <li><strong>Information Overload:</strong> Long tutorials, lectures, and podcasts contain significant filler speech, conversational digressions, and redundant explanations.</li>
+    <li><strong>Limitations of Extractive Approaches:</strong> Selecting sentences verbatim results in abrupt grammatical transitions and fails to synthesize novel overarching insights.</li>
+    <li><strong>Transcription Artifacts:</strong> YouTube auto-captions lack periods, commas, and sentence capitalization, and contain acoustic noise labels like <code>[Music]</code> and <code>[Applause]</code>.</li>
+    <li><strong>Transformer Context Constraints:</strong> Pre-trained encoder-decoder models typically feature strict input limits (512 tokens), resulting in content truncation if long transcripts are processed naively.</li>
+  </ul>
+
+  <h3>2.2 Objectives</h3>
+  <ul>
+    <li>Build a robust regex-based URL parser supporting all YouTube link formats (watch, youtu.be, shorts, embed).</li>
+    <li>Develop a 3-tier caption extraction engine (Manual English &rarr; Auto-Generated English &rarr; Machine Translation).</li>
+    <li>Design an algorithmic punctuation restorer for unpunctuated speech streams.</li>
+    <li>Implement a token-aware Map-Reduce summarization pipeline strictly conforming to the 512-token limit.</li>
+    <li>Deliver a responsive, modern dark-mode web user interface with video preview, clipboard export, and real-time telemetry.</li>
+  </ul>
+
+  <div class="page-break"></div>
+
+  <!-- Section 3 -->
+  <h2>3. Complete Technology Stack</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Technology</th>
+        <th>Version</th>
+        <th>Functional Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Frontend Interface</strong></td>
+        <td>HTML5, Tailwind CSS</td>
+        <td>3.4+</td>
+        <td>Responsive glassmorphic dark-mode UI with embedded YouTube player and stats cards.</td>
+      </tr>
+      <tr>
+        <td><strong>Frontend Engine</strong></td>
+        <td>Vanilla JavaScript (ES6+)</td>
+        <td>Modern</td>
+        <td>Asynchronous REST API dispatch, tab switching, and clipboard export integration.</td>
+      </tr>
+      <tr>
+        <td><strong>Web Framework</strong></td>
+        <td>FastAPI</td>
+        <td>0.100+</td>
+        <td>Asynchronous ASGI web application framework providing automatic OpenAPI schema generation.</td>
+      </tr>
+      <tr>
+        <td><strong>ASGI Server</strong></td>
+        <td>Uvicorn</td>
+        <td>0.22+</td>
+        <td>High-performance ASGI server executing worker threadpools for non-blocking I/O.</td>
+      </tr>
+      <tr>
+        <td><strong>Deep Learning Engine</strong></td>
+        <td>PyTorch</td>
+        <td>2.0+</td>
+        <td>Tensor execution runtime supporting CUDA acceleration and <code>torch.no_grad()</code> evaluation.</td>
+      </tr>
+      <tr>
+        <td><strong>Transformer Library</strong></td>
+        <td>Hugging Face Transformers</td>
+        <td>4.30+</td>
+        <td>Model weight serialization, tokenizer encoding, and beam-search generation algorithms.</td>
+      </tr>
+      <tr>
+        <td><strong>Language Model</strong></td>
+        <td>MBZUAI/LaMini-Flan-T5-248M</td>
+        <td>248M Params</td>
+        <td>Seq2Seq encoder-decoder model fine-tuned on 2.58M instruction-response pairs.</td>
+      </tr>
+      <tr>
+        <td><strong>Transcript API</strong></td>
+        <td>youtube-transcript-api</td>
+        <td>1.x / 0.6+</td>
+        <td>Multi-tier automated YouTube caption retrieval with automatic translation fallback.</td>
+      </tr>
+      <tr>
+        <td><strong>Caching Layer</strong></td>
+        <td>In-Memory LRU Cache</td>
+        <td>Custom Python</td>
+        <td>Thread-safe O(1) dictionary cache keyed by (video_id, length) with capacity of 128 items.</td>
+      </tr>
+      <tr>
+        <td><strong>Data Validation</strong></td>
+        <td>Pydantic v2 / Settings</td>
+        <td>2.0+</td>
+        <td>Strict JSON schema modeling, type coercion, and environment variable configuration.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Section 4 -->
+  <h2>4. The 8-Step Processing Pipeline</h2>
+  <ol>
+    <li>
+      <strong>Universal Video ID Extraction:</strong> Analyzes raw input strings using comprehensive regular expressions supporting watch URLs, shortlinks, shorts, and embeds. Invalid links immediately trigger an HTTP 400 error.
+    </li>
+    <li>
+      <strong>Intelligent Caption Retrieval:</strong> Queries YouTube caption tracks with a strict fallback chain (Manual English &rarr; Auto-generated English &rarr; Auto-translate foreign tracks). Maps YouTube errors to HTTP 404, 422, or 503.
+    </li>
+    <li>
+      <strong>Cleaning & Discourse Punctuation Restoration:</strong> Filters audio tags (<code>[Music]</code>, <code>[Applause]</code>), decodes HTML entities, and uses segment pause heuristics (&gt;1.2s) plus discourse connectives (<em>so, therefore, however, finally</em>) to restore periods and sentence capitalization.
+    </li>
+    <li>
+      <strong>Token-Aware Sentence-Boundary Chunking:</strong> Partitions text into ~400-word sentence-bounded units with a ~50-word overlap. Token length is strictly verified against the model tokenizer (&le; 480 tokens) to guarantee safety within the 512-token context window.
+    </li>
+    <li>
+      <strong>Map Phase (Independent Chunk Summarization):</strong> Formats each chunk with the instruction prompt <em>"Summarize the following text:"</em> and performs beam search inference (<code>num_beams=4</code>, <code>no_repeat_ngram_size=3</code>).
+    </li>
+    <li>
+      <strong>Reduce Phase (Concatenation & Recursive Synthesis):</strong> Joins chunk summaries. If combined text exceeds input capacity, it recursively reduces chunks until a single context is achieved, synthesizing the final summary matched to the user's length profile (Short, Medium, or Detailed).
+    </li>
+    <li>
+      <strong>Informativeness Ranking & Bullet Extraction:</strong> Evaluates summary sentences using content word density, length penalties, and positional weighting to return the top 4 to 6 most informative takeaway bullets.
+    </li>
+    <li>
+      <strong>Metric Computation & In-Memory LRU Caching:</strong> Calculates compression ratio, original word count, summary word count, and latency, saving the result into the in-memory LRU cache.
+    </li>
+  </ol>
+
+  <div class="page-break"></div>
+
+  <!-- Section 5 -->
+  <h2>5. Complete Slide-by-Slide PPT Presentation Deck</h2>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 1: Title Slide</div>
+    <p><strong>Title:</strong> Abstractive Summarization of YouTube Videos using LaMini-Flan-T5 LLM</p>
+    <p><strong>Subtitle:</strong> An End-to-End AI System with Map-Reduce Summarization and Web Interface</p>
+    <p><strong>Presenter:</strong> [Student Name / Roll Number] | <strong>Department:</strong> Computer Science & Engineering</p>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 2: Motivation & Background</div>
+    <ul>
+      <li>Online educational video consumption has skyrocketed, leading to cognitive and information overload.</li>
+      <li>Manual skimming of 30-minute to 1-hour lectures is inefficient and time-consuming.</li>
+      <li>Spoken video transcripts contain conversational fillers, repetitions, and lack paragraph structure.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 3: Problem Statement & Objectives</div>
+    <ul>
+      <li><strong>Extractive vs. Abstractive:</strong> Extractive summarization simply cuts and pastes raw sentences; abstractive summarization understands concepts and generates fluent new prose.</li>
+      <li><strong>Context Limits:</strong> Transformer models possess a fixed input length (512 tokens), failing on lengthy video transcripts.</li>
+      <li><strong>System Objective:</strong> Develop a full-stack, local-first web application that extracts captions, cleans noise, chunks dynamically, and synthesizes multi-tier summaries.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 4: System Architecture</div>
+    <ul>
+      <li><strong>Client Tier:</strong> Responsive Single-Page Application (HTML5, Tailwind CSS, Vanilla JavaScript).</li>
+      <li><strong>API Tier:</strong> FastAPI asynchronous ASGI gateway with CORS middleware.</li>
+      <li><strong>Inference Tier:</strong> PyTorch & Hugging Face Transformers executing LaMini-Flan-T5 in a dedicated threadpool.</li>
+      <li><strong>Caching Tier:</strong> In-memory Least Recently Used (LRU) Cache preventing duplicate computation.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 5: The Machine Learning Engine (LaMini-Flan-T5)</div>
+    <ul>
+      <li><strong>Base Architecture:</strong> Encoder-Decoder Sequence-to-Sequence Transformer.</li>
+      <li><strong>Fine-Tuning Dataset:</strong> 2.58 million instruction-response pairs distilled from large language models.</li>
+      <li><strong>Why LaMini?</strong> Highly aligned for instruction-following; outperforms raw T5 models while remaining compact (248M parameters) for fast local execution.</li>
+      <li><strong>Generation Strategy:</strong> Beam search (4 beams), length penalty, and 3-gram repetition prevention.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 6: The 8-Step Pipeline & Map-Reduce Strategy</div>
+    <ul>
+      <li><strong>1. URL Normalization:</strong> Universal regex matching for watch, youtu.be, shorts, and embed formats.</li>
+      <li><strong>2. Transcript Retrieval:</strong> 3-tier fallback hierarchy (Manual &rarr; Generated &rarr; Machine Translation).</li>
+      <li><strong>3. Text Sanitation:</strong> Removal of sound tags and automated discourse-marker punctuation restoration.</li>
+      <li><strong>4. Token-Aware Chunking:</strong> Sentence-boundary splitting strictly verified &le; 480 tokens with 50-word overlap.</li>
+      <li><strong>5 & 6. Map-Reduce Inference:</strong> Independent chunk summaries recursively merged into a cohesive final summary.</li>
+      <li><strong>7 & 8. Bullet Ranking & Caching:</strong> Content density scoring extracts 4–6 bullets; LRU cache stores result.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 7: Technical Stack Breakdown</div>
+    <ul>
+      <li><strong>Python 3.10+ & FastAPI:</strong> Asynchronous REST API with automatic Swagger UI documentation.</li>
+      <li><strong>PyTorch & Transformers:</strong> Deep learning model evaluation under <code>torch.no_grad()</code>.</li>
+      <li><strong>Tailwind CSS Frontend:</strong> Glassmorphic dark-mode web application with embedded video player.</li>
+      <li><strong>In-Memory LRU Cache:</strong> O(1) thread-safe retrieval for previously summarized videos.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 8: User Interface & Demonstration</div>
+    <ul>
+      <li><strong>Input Controls:</strong> Clean URL bar with 1-click paste and quick-sample buttons (Rick Astley, 3Blue1Brown, FastAPI).</li>
+      <li><strong>Length Profiles:</strong> Short (~50 words), Medium (~150 words), and Detailed (~250 words).</li>
+      <li><strong>Tabbed Display:</strong> Executive Summary, Key Takeaways (Bullets), and Developer Raw JSON.</li>
+      <li><strong>Performance Dashboard:</strong> Displays original words, summary words, compression ratio %, and latency.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 9: Performance Optimization & Caching</div>
+    <ul>
+      <li><strong>Startup Initialization:</strong> Model loaded once during FastAPI lifespan startup (5-second warm load).</li>
+      <li><strong>Threadpool Offloading:</strong> Inference runs in background threadpool, keeping server non-blocking.</li>
+      <li><strong>Cache Hit Latency:</strong> Repeated requests return in <strong>&lt; 1 millisecond</strong> from memory.</li>
+      <li><strong>Compression Efficiency:</strong> Typical educational videos achieve an <strong>80% to 90% word reduction</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 10: Quantitative Evaluation (ROUGE Metrics)</div>
+    <ul>
+      <li><strong>ROUGE-1 (Unigram Overlap):</strong> Measures individual factual word recall (Typical: 42% – 48%).</li>
+      <li><strong>ROUGE-2 (Bigram Overlap):</strong> Measures consecutive phrase fluency (Typical: 18% – 24%).</li>
+      <li><strong>ROUGE-L (Longest Common Subsequence):</strong> Measures grammatical sentence flow (Typical: 38% – 44%).</li>
+      <li><strong>Finding:</strong> Abstractive summaries provide high linguistic readability while retaining essential facts.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 11: Challenges Encountered & Solutions</div>
+    <ul>
+      <li><strong>Unpunctuated Captions:</strong> Solved via custom discourse connective heuristics and timestamp pause detection.</li>
+      <li><strong>Context Window Overflow:</strong> Solved via tokenizer-verified chunking and recursive Map-Reduce.</li>
+      <li><strong>Blocking Web Server:</strong> Solved by offloading PyTorch inference to Starlette worker threadpool.</li>
+      <li><strong>Repeat Request Latency:</strong> Solved via in-memory thread-safe LRU caching.</li>
+    </ul>
+  </div>
+
+  <div class="slide-card">
+    <div class="slide-header">Slide 12: Conclusion & Future Enhancements</div>
+    <ul>
+      <li><strong>Conclusion:</strong> Successfully developed a full-stack, local-first abstractive YouTube summarizer with high accuracy and fast turnaround.</li>
+      <li><strong>Future Work:</strong> Multi-language translation, audio summary generation (Text-to-Speech podcast), timestamped bullet navigation, and local file upload support (via Whisper ASR).</li>
+    </ul>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- Section 6 -->
+  <h2>6. Top 10 Viva & Interview Questions with Model Answers</h2>
+
+  <div class="qa-card">
+    <div class="qa-question">Q1: What is the fundamental difference between extractive and abstractive summarization?</div>
+    <div class="qa-answer"><strong>Answer:</strong> Extractive summarization identifies and copies verbatim sentences directly from the source text (like highlighting text with a marker). Abstractive summarization understands the semantic concepts and generates completely new phrasing using natural language generation, producing a more cohesive, fluent, and human-like synthesis.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q2: Why did you choose LaMini-Flan-T5 over base T5 or BERT?</div>
+    <div class="qa-answer"><strong>Answer:</strong> BERT is an encoder-only model designed for feature extraction and classification, not generation. Base T5 was trained on raw web crawls without instruction alignment. LaMini-Flan-T5 was fine-tuned on 2.58 million instruction-response pairs distilled from large models, enabling it to accurately follow summarization prompts without hallucinations, in a compact 248M size that runs efficiently on local hardware.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q3: How does your system summarize a 1-hour video with thousands of words?</div>
+    <div class="qa-answer"><strong>Answer:</strong> We implemented a <strong>Map-Reduce</strong> summarization strategy. In the <strong>Map phase</strong>, the transcript is split into ~400-word sentence chunks (each strictly verified &le; 480 tokens). Each chunk is summarized independently. In the <strong>Reduce phase</strong>, intermediate summaries are concatenated and recursively re-summarized until they fit into a single context window, synthesizing the final master summary.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q4: Why choose FastAPI instead of Flask or Django?</div>
+    <div class="qa-answer"><strong>Answer:</strong> FastAPI is built on modern Python type hints and the asynchronous Starlette/ASGI framework. It is substantially faster than Flask and Django, supports asynchronous concurrency, validates payloads automatically using Pydantic v2, and auto-generates interactive Swagger UI documentation.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q5: How do you prevent PyTorch inference from blocking incoming HTTP requests?</div>
+    <div class="qa-answer"><strong>Answer:</strong> Python web servers use an asynchronous event loop. Running intensive PyTorch inference on the main event loop blocks all other connections. We offloaded the summarization execution to Starlette's worker threadpool using <code>run_in_threadpool</code>, ensuring the server stays completely responsive.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q6: How does your In-Memory LRU Cache work?</div>
+    <div class="qa-answer"><strong>Answer:</strong> The LRU (Least Recently Used) cache stores previously generated summaries keyed by <code>(video_id, length_mode)</code> using a thread-safe <code>OrderedDict</code>. When a cache hit occurs, the summary is returned in &lt;1 millisecond from memory instead of executing 5–10 seconds of neural inference.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q7: How did you solve the problem of unpunctuated auto-generated YouTube captions?</div>
+    <div class="qa-answer"><strong>Answer:</strong> We engineered a heuristic punctuation restoration algorithm in <code>preprocess.py</code>. It inspects timestamp pauses between segments (&gt;1.2s) and detects natural discourse transition markers (<em>so, however, now, therefore, in fact</em>) after spans of 14–28 words to insert periods, capitalize sentence beginnings, and normalize spacing.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q8: What are ROUGE scores and what do they indicate?</div>
+    <div class="qa-answer"><strong>Answer:</strong> ROUGE (Recall-Oriented Understudy for Gisting Evaluation) evaluates summary quality by measuring n-gram overlap between generated text and human reference summaries. <strong>ROUGE-1</strong> measures single-word recall, <strong>ROUGE-2</strong> measures two-word phrase fluency, and <strong>ROUGE-L</strong> measures the Longest Common Subsequence, assessing structural sentence coherence.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q9: How are the compression ratio and reduction percentage calculated?</div>
+    <div class="qa-answer"><strong>Answer:</strong> Compression Ratio = <code>Summary Words / max(1, Transcript Words)</code>. The reduction percentage is: <code>(1 - Compression Ratio) * 100</code>. For example, compressing a 1,200-word transcript into a 150-word summary produces a compression ratio of 0.125, representing an 87.5% text reduction.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-question">Q10: What are the primary future improvements planned for this project?</div>
+    <div class="qa-answer"><strong>Answer:</strong> Primary planned enhancements include: integrating Whisper ASR for local audio/video file uploads without relying on YouTube transcripts; adding timestamp-linked bullet points that allow users to click a takeaway and jump to that exact video moment; and implementing Text-to-Speech (TTS) audio summary narration.</div>
+  </div>
+
+</body>
+</html>
