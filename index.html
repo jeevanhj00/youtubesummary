@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube AI Summarizer | Fast Multi-Language LLM</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts covering Latin, Kannada, Hindi, Tamil, Telugu, Malayalam, Japanese, Cyrillic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '"Plus Jakarta Sans"',
+              '"Noto Sans"',
+              '"Noto Sans Kannada"',
+              '"Noto Sans Devanagari"',
+              '"Noto Sans Tamil"',
+              '"Noto Sans Telugu"',
+              '"Noto Sans Malayalam"',
+              '"Noto Sans JP"',
+              'sans-serif'
+            ],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f1f5f9;
+      color-scheme: dark;
+      font-family: "Plus Jakarta Sans", "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans JP", sans-serif;
+    }
+    #video-url,
+    #video-url:focus,
+    #video-url:-webkit-autofill,
+    #video-url:-webkit-autofill:hover,
+    #video-url:-webkit-autofill:focus {
+      background-color: #090d18 !important;
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      -webkit-box-shadow: 0 0 0 1000px #090d18 inset !important;
+      caret-color: #818cf8 !important;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card {
+      background: rgba(20, 29, 49, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 9999px;
+    }
+    .lang-pill-active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border-color: rgba(129, 140, 248, 0.7);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .progress-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+    /* Offscreen A4 PDF rendering container */
+    #pdf-render-host {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 794px;
+      background: #ffffff;
+      color: #0f172a;
+      z-index: -1;
+    }
+    @media print {
+      body > *:not(#pdf-print-fallback) { display: none !important; }
+      #pdf-print-fallback { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Ambient Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[480px] bg-indigo-600/15 rounded-full blur-[140px]"></div>
+    <div class="absolute top-1/3 -left-44 w-[480px] h-[480px] bg-violet-600/10 rounded-full blur-[130px]"></div>
+    <div class="absolute bottom-0 -right-44 w-[520px] h-[520px] bg-emerald-600/10 rounded-full blur-[140px]"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="relative z-20 border-b border-slate-800/80 glass sticky top-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-red-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-500/20">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            YouTube AI Summarizer
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              ⚡ &lt;10s Engine
+            </span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">LaMini-Flan-T5 • 10 Languages • Instant PDF Export</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div id="backend-status" class="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/70">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="status-dot"></span>
+          <span id="status-text" class="text-slate-300">Connecting...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
+
+    <!-- Hero -->
+    <div class="text-center max-w-3xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium mb-3">
+        <span>🌐 Multi-Language Summaries</span>
+        <span class="text-slate-600">•</span>
+        <span>📄 One-Click PDF Report</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-emerald-200 tracking-tight">
+        Summarize Any YouTube Video in Seconds
+      </h2>
+      <p class="mt-2.5 text-sm text-slate-400">
+        Paste any YouTube link to automatically detect its language, generate a fast summary under 10 seconds, and download a formatted PDF report.
+      </p>
+    </div>
+
+    <!-- Input & Controls Card -->
+    <section class="glass rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <form id="summarize-form" class="space-y-5">
+
+        <!-- URL Row -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5 mb-2">
+            <label for="video-url" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              YouTube Video URL
+            </label>
+            <div id="auto-lang-status" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              <span id="auto-lang-dot" class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              <span id="auto-lang-text">Auto-detecting...</span>
+            </div>
+          </div>
+          <div class="relative flex items-center">
+            <div class="absolute left-4 pointer-events-none">
+              <svg class="w-5 h-5 text-rose-500" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="video-url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste any YouTube URL — language is detected automatically"
+              required
+              class="w-full bg-[#090d18] border border-slate-700/80 rounded-xl pl-12 pr-36 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            />
+            <div class="absolute right-2.5 flex items-center gap-1.5">
+              <button
+                type="button"
+                id="clear-btn"
+                title="Clear URL"
+                class="hidden px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-lg transition-colors"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                id="paste-btn"
+                class="px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition-colors"
+              >
+                Paste
+              </button>
+            </div>
+          </div>
+          <p id="detected-title-preview" class="hidden text-xs text-slate-400 mt-2 truncate"></p>
+        </div>
+
+        <!-- Bottom Controls: Length & Generate -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/70">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Summary Detail:</span>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="summary-length" value="short" class="peer sr-only">
+              <span class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 peer-checked:bg-indigo-600 peer-checked:text-white bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 transition-all block">
+                Short
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="summary-length" value="medium" checked class="peer sr-only">
+              <span class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 peer-checked:bg-indigo-600 peer-checked:text-white bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 transition-all block">
+                Medium
+              </span>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="summary-length" value="detailed" class="peer sr-only">
+              <span class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 peer-checked:bg-indigo-600 peer-checked:text-white bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 transition-all block">
+                Detailed
+              </span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <svg id="btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span id="btn-text">Generate Summary</span>
+          </button>
+        </div>
+
+        <!-- Quick Samples + Recent History -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-500">Quick samples:</span>
+            <button type="button" class="sample-btn hover:text-indigo-300 underline decoration-slate-700 transition-colors" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Rick Astley</button>
+            <span class="text-slate-700">•</span>
+            <button type="button" class="sample-btn hover:text-indigo-300 underline decoration-slate-700 transition-colors" data-url="https://www.youtube.com/watch?v=aircAruvnKk">Neural Networks (3Blue1Brown)</button>
+            <span class="text-slate-700">•</span>
+            <button type="button" class="sample-btn hover:text-indigo-300 underline decoration-slate-700 transition-colors" data-url="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let's build GPT (Karpathy)</button>
+          </div>
+          <div id="recent-container" class="hidden flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-500">Recent:</span>
+            <div id="recent-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Error Card -->
+    <div id="error-card" class="hidden glass-card rounded-2xl p-5 border border-rose-500/35 bg-rose-950/25 text-rose-200">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div class="flex-1">
+          <h4 class="text-sm font-semibold text-rose-300">Summarization Error</h4>
+          <p id="error-msg" class="text-xs text-rose-200/85 mt-1 leading-relaxed"></p>
+        </div>
+        <button id="close-error" class="text-rose-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+    </div>
+
+    <!-- Live Progress Loading State -->
+    <section id="loading-card" class="hidden glass rounded-2xl p-8 sm:p-10 text-center">
+      <div class="max-w-md mx-auto space-y-5">
+        <div class="flex items-center justify-center gap-4">
+          <div class="relative w-14 h-14">
+            <div class="w-14 h-14 rounded-full border-4 border-indigo-500/20 border-t-indigo-500 animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center text-xs font-mono font-bold text-indigo-300" id="live-timer">0.0s</div>
+          </div>
+          <div class="text-left">
+            <h3 class="text-base sm:text-lg font-bold text-white">Generating Fast Summary</h3>
+            <p id="loading-subtext" class="text-xs text-slate-400 mt-0.5">Fetching transcript &amp; video metadata...</p>
+          </div>
+        </div>
+
+        <div class="relative w-full h-2 rounded-full bg-slate-800 overflow-hidden progress-shimmer">
+          <div id="loading-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 25%"></div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-[11px] font-medium text-slate-500" id="loading-steps">
+          <span data-step="1" class="text-indigo-400 font-semibold">1. Transcript</span>
+          <span data-step="2">2. Distill</span>
+          <span data-step="3">3. Summarize</span>
+          <span data-step="4">4. Localize</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-card" class="hidden space-y-6">
+
+      <!-- Top Overview Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Video Preview Card -->
+        <div class="lg:col-span-1 glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black/50 mb-3 border border-slate-800">
+              <iframe
+                id="video-player"
+                class="w-full h-full"
+                src=""
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <h3 id="video-title" class="text-sm font-bold text-white line-clamp-2 leading-snug">Video Title</h3>
+            <div class="flex items-center justify-between mt-1.5">
+              <p id="video-id-display" class="text-[11px] font-mono text-slate-500"></p>
+              <a id="youtube-external-link" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-indigo-400 hover:text-indigo-300">Open on YouTube ↗</a>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+            <span>Engine</span>
+            <span class="font-mono text-indigo-300 text-[11px]" id="stat-model">LaMini-Flan-T5-77M</span>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-center">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Transcript</span>
+            <span id="stat-transcript-words" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</span>
+            <span class="text-[11px] text-slate-500 mt-0.5">original words</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-center">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Summary</span>
+            <span id="stat-summary-words" class="text-2xl sm:text-3xl font-extrabold text-indigo-400 mt-1">0</span>
+            <span class="text-[11px] text-slate-500 mt-0.5">generated words</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-center">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Compression</span>
+            <span id="stat-compression" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0%</span>
+            <span class="text-[11px] text-slate-500 mt-0.5">length reduction</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-center relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Speed</span>
+              <span id="speed-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">FAST</span>
+            </div>
+            <span id="stat-time" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0.0s</span>
+            <span class="text-[11px] text-slate-500 mt-0.5" id="stat-chunks-tag">1 chunk</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Output & Export Panel -->
+      <div class="glass rounded-2xl overflow-hidden shadow-2xl">
+        <!-- Toolbar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/80 px-4 py-2.5 bg-slate-900/70">
+          <!-- Tabs -->
+          <div class="flex items-center gap-1 overflow-x-auto">
+            <button id="tab-summary" class="tab-btn px-3.5 py-2 text-xs font-bold border-b-2 border-indigo-500 text-indigo-400 whitespace-nowrap transition-colors">
+              📝 Executive Summary
+            </button>
+            <button id="tab-bullets" class="tab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
+              📌 Key Takeaways
+            </button>
+            <button id="tab-json" class="tab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
+              📄 Raw JSON
+            </button>
+          </div>
+
+          <!-- Instant Switch Language + Export Actions -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-950/80 border border-slate-700/70 rounded-lg px-2.5 py-1">
+              <span class="text-[11px] text-slate-400">Language:</span>
+              <select id="result-lang-switch" class="bg-transparent text-xs font-semibold text-indigo-300 focus:outline-none cursor-pointer"></select>
+              <span id="translating-spinner" class="hidden w-3 h-3 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></span>
+            </div>
+
+            <button
+              id="copy-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-btn-text">Copy</span>
+            </button>
+
+            <button
+              id="download-pdf-btn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/25 transition-all disabled:opacity-60"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span id="pdf-btn-text">Download PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Panes -->
+        <div class="p-6">
+          <div id="pane-summary" class="space-y-4">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 font-medium" id="active-lang-tag">English</span>
+              <span id="reading-time-tag">~1 min read</span>
+            </div>
+            <p id="summary-content" class="leading-relaxed text-slate-100 text-base sm:text-[17px]"></p>
+          </div>
+
+          <div id="pane-bullets" class="hidden">
+            <ul id="bullets-list" class="space-y-3"></ul>
+          </div>
+
+          <div id="pane-json" class="hidden">
+            <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-indigo-300 overflow-x-auto custom-scroll border border-slate-800" id="json-content"></pre>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+    <p>Abstractive Summarization of YouTube Videos • MBZUAI/LaMini-Flan-T5 • 10 Languages + PDF Export</p>
+  </footer>
+
+  <!-- Hidden Clean A4 Template for Unicode-Safe PDF Export -->
+  <div id="pdf-render-host"></div>
+  <div id="pdf-print-fallback" class="hidden p-8 bg-white text-slate-900"></div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramApi = urlParams.get('api');
+    if (paramApi) localStorage.setItem('yt_api_base', paramApi.replace(/\/+$/, ''));
+
+    const isStaticHost = window.location.protocol === 'file:' || window.location.origin.includes('5500') || window.location.hostname.endsWith('github.io');
+    let API_BASE = localStorage.getItem('yt_api_base') || (isStaticHost ? 'http://localhost:8000' : window.location.origin);
+
+    const LANGUAGES = [
+      { code: 'en', name: 'English', native: 'English', flag: '🇬🇧' },
+      { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', flag: '🇮🇳' },
+      { code: 'hi', name: 'Hindi', native: 'हिन्दी', flag: '🇮🇳' },
+      { code: 'ta', name: 'Tamil', native: 'தமிழ்', flag: '🇮🇳' },
+      { code: 'te', name: 'Telugu', native: 'తెలుగు', flag: '🇮🇳' },
+      { code: 'ml', name: 'Malayalam', native: 'മലയാളം', flag: '🇮🇳' },
+      { code: 'ja', name: 'Japanese', native: '日本語', flag: '🇯🇵' },
+      { code: 'ru', name: 'Russian', native: 'Русский', flag: '🇷🇺' },
+      { code: 'fr', name: 'French', native: 'Français', flag: '🇫🇷' },
+      { code: 'de', name: 'German', native: 'Deutsch', flag: '🇩🇪' },
+    ];
+
+    let detectedLanguage = 'auto';
+    let currentResponseData = null;
+    let baseEnglishCache = null;
+    let timerInterval = null;
+    let stepTimeouts = [];
+    let detectDebounceTimer = null;
+    let lastDetectedUrl = '';
+
+    // DOM Elements
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const form = document.getElementById('summarize-form');
+    const urlInput = document.getElementById('video-url');
+    const pasteBtn = document.getElementById('paste-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnText = document.getElementById('btn-text');
+    const autoLangStatus = document.getElementById('auto-lang-status');
+    const autoLangDot = document.getElementById('auto-lang-dot');
+    const autoLangText = document.getElementById('auto-lang-text');
+    const detectedTitlePreview = document.getElementById('detected-title-preview');
+    const resultLangSwitch = document.getElementById('result-lang-switch');
+    const translatingSpinner = document.getElementById('translating-spinner');
+
+    const loadingCard = document.getElementById('loading-card');
+    const loadingSubtext = document.getElementById('loading-subtext');
+    const loadingBar = document.getElementById('loading-bar');
+    const liveTimer = document.getElementById('live-timer');
+    const resultsCard = document.getElementById('results-card');
+    const errorCard = document.getElementById('error-card');
+    const errorMsg = document.getElementById('error-msg');
+    const closeError = document.getElementById('close-error');
+
+    const videoPlayer = document.getElementById('video-player');
+    const videoTitle = document.getElementById('video-title');
+    const videoIdDisplay = document.getElementById('video-id-display');
+    const youtubeExternalLink = document.getElementById('youtube-external-link');
+    const statTranscriptWords = document.getElementById('stat-transcript-words');
+    const statSummaryWords = document.getElementById('stat-summary-words');
+    const statCompression = document.getElementById('stat-compression');
+    const statTime = document.getElementById('stat-time');
+    const statChunksTag = document.getElementById('stat-chunks-tag');
+    const statModel = document.getElementById('stat-model');
+    const speedBadge = document.getElementById('speed-badge');
+
+    const summaryContent = document.getElementById('summary-content');
+    const activeLangTag = document.getElementById('active-lang-tag');
+    const readingTimeTag = document.getElementById('reading-time-tag');
+    const bulletsList = document.getElementById('bullets-list');
+    const jsonContent = document.getElementById('json-content');
+
+    const tabSummary = document.getElementById('tab-summary');
+    const tabBullets = document.getElementById('tab-bullets');
+    const tabJson = document.getElementById('tab-json');
+    const paneSummary = document.getElementById('pane-summary');
+    const paneBullets = document.getElementById('pane-bullets');
+    const paneJson = document.getElementById('pane-json');
+
+    const copyBtn = document.getElementById('copy-btn');
+    const copyBtnText = document.getElementById('copy-btn-text');
+    const downloadPdfBtn = document.getElementById('download-pdf-btn');
+    const pdfBtnText = document.getElementById('pdf-btn-text');
+    const recentContainer = document.getElementById('recent-container');
+    const recentPills = document.getElementById('recent-pills');
+
+    // Populate post-summary language switcher dropdown in Results toolbar
+    function initResultLanguages() {
+      resultLangSwitch.innerHTML = '';
+      LANGUAGES.forEach(lang => {
+        const opt = document.createElement('option');
+        opt.value = lang.code;
+        opt.textContent = `${lang.native} (${lang.name})`;
+        opt.className = 'bg-slate-900 text-slate-100';
+        resultLangSwitch.appendChild(opt);
+      });
+    }
+    initResultLanguages();
+
+    function looksLikeYouTubeUrl(val) {
+      return /(youtube\.com|youtu\.be|^[a-zA-Z0-9_-]{11}$)/i.test(val.trim());
+    }
+
+    function resetAutoDetectedBadge() {
+      detectedLanguage = 'auto';
+      lastDetectedUrl = '';
+      autoLangStatus.classList.add('hidden');
+      detectedTitlePreview.classList.add('hidden');
+      detectedTitlePreview.textContent = '';
+    }
+
+    async function autoDetectLanguageForUrl(rawUrl) {
+      const trimmed = rawUrl.trim();
+      if (!trimmed || !looksLikeYouTubeUrl(trimmed)) {
+        resetAutoDetectedBadge();
+        return;
+      }
+      if (trimmed === lastDetectedUrl) return;
+      lastDetectedUrl = trimmed;
+
+      autoLangStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30';
+      autoLangDot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-400 animate-ping';
+      autoLangText.textContent = 'Detecting language...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/detect-language?url=${encodeURIComponent(trimmed)}`);
+        if (!res.ok) {
+          resetAutoDetectedBadge();
+          return;
+        }
+        const data = await res.json();
+        if (urlInput.value.trim() !== trimmed) return;
+
+        detectedLanguage = data.language || 'auto';
+        autoLangStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        autoLangDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        autoLangText.textContent = `Detected: ${data.language_name || 'English'}`;
+
+        if (data.title) {
+          detectedTitlePreview.classList.remove('hidden');
+          detectedTitlePreview.textContent = `Video: ${data.title}`;
+          detectedTitlePreview.className = 'text-xs text-slate-400 mt-2 truncate';
+        } else {
+          detectedTitlePreview.classList.add('hidden');
+        }
+      } catch {
+        resetAutoDetectedBadge();
+      }
+    }
+
+    function scheduleAutoDetect(val) {
+      if (detectDebounceTimer) clearTimeout(detectDebounceTimer);
+      if (!val.trim()) {
+        resetAutoDetectedBadge();
+        return;
+      }
+      detectDebounceTimer = setTimeout(() => autoDetectLanguageForUrl(val), 250);
+    }
+
+    // Health Poll + click-to-configure API URL when hosted on GitHub Pages
+    const backendStatusBtn = document.getElementById('backend-status');
+    backendStatusBtn.style.cursor = 'pointer';
+    backendStatusBtn.title = 'Click to set backend API URL';
+    backendStatusBtn.addEventListener('click', () => {
+      const nextUrl = prompt('Backend API URL (e.g. https://your-space.hf.space or http://localhost:8000):', API_BASE);
+      if (nextUrl && nextUrl.trim()) {
+        API_BASE = nextUrl.trim().replace(/\/+$/, '');
+        localStorage.setItem('yt_api_base', API_BASE);
+        checkHealth();
+      }
+    });
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (res.ok) {
+          const data = await res.json();
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          statusText.textContent = `Online • ${data.device.toUpperCase()}`;
+          statModel.textContent = data.model.split('/').pop();
+        } else {
+          throw new Error();
+        }
+      } catch {
+        statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        statusText.textContent = 'Backend Offline';
+      }
+    }
+    checkHealth();
+
+    // URL controls & automatic language detection on paste/input
+    urlInput.addEventListener('input', () => {
+      clearBtn.classList.toggle('hidden', !urlInput.value.trim());
+      scheduleAutoDetect(urlInput.value);
+    });
+
+    urlInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        clearBtn.classList.toggle('hidden', !urlInput.value.trim());
+        autoDetectLanguageForUrl(urlInput.value);
+      }, 20);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      urlInput.value = '';
+      clearBtn.classList.add('hidden');
+      resetAutoDetectedBadge();
+      urlInput.focus();
+    });
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text.trim();
+          clearBtn.classList.remove('hidden');
+          autoDetectLanguageForUrl(urlInput.value);
+        }
+      } catch {
+        urlInput.focus();
+      }
+    });
+
+    document.querySelectorAll('.sample-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        urlInput.value = btn.getAttribute('data-url');
+        clearBtn.classList.remove('hidden');
+        autoDetectLanguageForUrl(urlInput.value);
+        form.dispatchEvent(new Event('submit'));
+      });
+    });
+
+    // Tab switching
+    function switchTab(activeTab, activePane) {
+      [tabSummary, tabBullets, tabJson].forEach(tab => {
+        tab.className = 'tab-btn px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors';
+      });
+      activeTab.className = 'tab-btn px-3.5 py-2 text-xs font-bold border-b-2 border-indigo-500 text-indigo-400 whitespace-nowrap transition-colors';
+      [paneSummary, paneBullets, paneJson].forEach(p => p.classList.add('hidden'));
+      activePane.classList.remove('hidden');
+    }
+
+    tabSummary.addEventListener('click', () => switchTab(tabSummary, paneSummary));
+    tabBullets.addEventListener('click', () => switchTab(tabBullets, paneBullets));
+    tabJson.addEventListener('click', () => switchTab(tabJson, paneJson));
+
+    // Copy action
+    copyBtn.addEventListener('click', async () => {
+      if (!currentResponseData) return;
+      let textToCopy = '';
+      if (!paneSummary.classList.contains('hidden')) {
+        textToCopy = `${currentResponseData.title || 'Summary'}\n\n${currentResponseData.summary}\n\nKey Takeaways:\n${currentResponseData.bullet_points.map(b => `• ${b}`).join('\n')}`;
+      } else if (!paneBullets.classList.contains('hidden')) {
+        textToCopy = currentResponseData.bullet_points.map(b => `• ${b}`).join('\n');
+      } else {
+        textToCopy = JSON.stringify(currentResponseData, null, 2);
+      }
+      await navigator.clipboard.writeText(textToCopy);
+      copyBtnText.textContent = 'Copied!';
+      setTimeout(() => { copyBtnText.textContent = 'Copy'; }, 2000);
+    });
+
+    closeError.addEventListener('click', () => errorCard.classList.add('hidden'));
+
+    // Live loading progress animation
+    function startLoadingProgress() {
+      const startTs = performance.now();
+      liveTimer.textContent = '0.0s';
+      loadingBar.style.width = '20%';
+      setActiveStep(1, 'Fetching YouTube transcript & video details...');
+
+      timerInterval = setInterval(() => {
+        liveTimer.textContent = `${((performance.now() - startTs) / 1000).toFixed(1)}s`;
+      }, 100);
+
+      stepTimeouts.push(setTimeout(() => {
+        loadingBar.style.width = '45%';
+        setActiveStep(2, 'Cleaning captions & distilling key segments...');
+      }, 900));
+
+      stepTimeouts.push(setTimeout(() => {
+        loadingBar.style.width = '75%';
+        setActiveStep(3, 'Running fast LaMini-Flan-T5 summarization...');
+      }, 1800));
+
+      stepTimeouts.push(setTimeout(() => {
+        loadingBar.style.width = '92%';
+        setActiveStep(4, detectedLanguage === 'en' ? 'Extracting bullet takeaways...' : 'Finalizing in detected language...');
+      }, 3600));
+    }
+
+    function stopLoadingProgress() {
+      if (timerInterval) clearInterval(timerInterval);
+      stepTimeouts.forEach(clearTimeout);
+      stepTimeouts = [];
+    }
+
+    function setActiveStep(stepNum, msg) {
+      loadingSubtext.textContent = msg;
+      document.querySelectorAll('#loading-steps span').forEach(el => {
+        const s = Number(el.dataset.step);
+        if (s < stepNum) {
+          el.className = 'text-emerald-400 font-semibold';
+        } else if (s === stepNum) {
+          el.className = 'text-indigo-400 font-semibold';
+        } else {
+          el.className = 'text-slate-500';
+        }
+      });
+    }
+
+    // Recent History in localStorage
+    function saveRecentHistory(data) {
+      try {
+        const raw = localStorage.getItem('yt_sum_recent') || '[]';
+        let items = JSON.parse(raw).filter(i => i.video_id !== data.video_id);
+        items.unshift({
+          video_id: data.video_id,
+          title: data.title || data.video_id,
+          url: `https://www.youtube.com/watch?v=${data.video_id}`,
+        });
+        items = items.slice(0, 4);
+        localStorage.setItem('yt_sum_recent', JSON.stringify(items));
+        renderRecentHistory();
+      } catch {}
+    }
+
+    function renderRecentHistory() {
+      try {
+        const items = JSON.parse(localStorage.getItem('yt_sum_recent') || '[]');
+        if (!items.length) {
+          recentContainer.classList.add('hidden');
+          return;
+        }
+        recentContainer.classList.remove('hidden');
+        recentPills.innerHTML = '';
+        items.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 text-[11px] text-slate-300 truncate max-w-[160px] border border-slate-700/70 transition-colors';
+          btn.textContent = item.title;
+          btn.title = item.title;
+          btn.addEventListener('click', () => {
+            urlInput.value = item.url;
+            clearBtn.classList.remove('hidden');
+            autoDetectLanguageForUrl(urlInput.value);
+            form.dispatchEvent(new Event('submit'));
+          });
+          recentPills.appendChild(btn);
+        });
+      } catch {}
+    }
+    renderRecentHistory();
+
+    // Form Submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      const lengthChoice = document.querySelector('input[name="summary-length"]:checked').value;
+
+      errorCard.classList.add('hidden');
+      resultsCard.classList.add('hidden');
+      loadingCard.classList.remove('hidden');
+      submitBtn.disabled = true;
+      btnText.textContent = 'Summarizing...';
+      startLoadingProgress();
+
+      try {
+        const response = await fetch(`${API_BASE}/api/summarize`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: url,
+            length: lengthChoice,
+            language: 'en',
+          }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to summarize video.');
+        }
+
+        currentResponseData = data;
+        if (data.language === 'en') {
+          baseEnglishCache = {
+            video_id: data.video_id,
+            summary: data.summary,
+            bullet_points: data.bullet_points,
+          };
+        } else {
+          baseEnglishCache = null;
+        }
+
+        renderResults(data);
+        saveRecentHistory(data);
+      } catch (err) {
+        errorMsg.textContent = err.message || 'An unexpected error occurred. Please check the URL and backend status.';
+        errorCard.classList.remove('hidden');
+      } finally {
+        stopLoadingProgress();
+        loadingCard.classList.add('hidden');
+        submitBtn.disabled = false;
+        btnText.textContent = 'Generate Summary';
+      }
+    });
+
+    // Instant post-generation language switch
+    resultLangSwitch.addEventListener('change', async () => {
+      if (!currentResponseData) return;
+      const newLang = resultLangSwitch.value;
+      translatingSpinner.classList.remove('hidden');
+      resultLangSwitch.disabled = true;
+
+      try {
+        const lengthChoice = document.querySelector('input[name="summary-length"]:checked').value;
+        const response = await fetch(`${API_BASE}/api/summarize`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: currentResponseData.video_id,
+            length: lengthChoice,
+            language: newLang,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Translation failed');
+        currentResponseData = data;
+        renderResults(data, false);
+      } catch (err) {
+        errorMsg.textContent = err.message;
+        errorCard.classList.remove('hidden');
+      } finally {
+        translatingSpinner.classList.add('hidden');
+        resultLangSwitch.disabled = false;
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderResults(data, scroll = true) {
+      const targetPlayerSrc = `https://www.youtube.com/embed/${data.video_id}?autoplay=0`;
+      if (videoPlayer.src !== targetPlayerSrc) {
+        videoPlayer.src = targetPlayerSrc;
+      }
+
+      videoTitle.textContent = data.title || 'YouTube Video';
+      videoIdDisplay.textContent = `ID: ${data.video_id}`;
+      youtubeExternalLink.href = `https://www.youtube.com/watch?v=${data.video_id}`;
+
+      statTranscriptWords.textContent = data.stats.transcript_words.toLocaleString();
+      statSummaryWords.textContent = data.stats.summary_words.toLocaleString();
+
+      const pct = data.stats.transcript_words > 0
+        ? Math.round((1 - (data.stats.summary_words / data.stats.transcript_words)) * 100)
+        : 0;
+      statCompression.textContent = `${Math.max(0, pct)}%`;
+      statTime.textContent = `${data.stats.processing_time_sec}s`;
+      statChunksTag.textContent = `${data.stats.chunks} ${data.stats.chunks === 1 ? 'chunk' : 'chunks'}`;
+
+      if (data.stats.processing_time_sec <= 10) {
+        speedBadge.textContent = '⚡ FAST';
+        speedBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+      } else {
+        speedBadge.textContent = 'DONE';
+        speedBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+      }
+
+      resultLangSwitch.value = data.language || 'en';
+      activeLangTag.textContent = data.language_name || 'English';
+      const mins = Math.max(1, Math.ceil(data.stats.summary_words / 180));
+      readingTimeTag.textContent = `~${mins} min read`;
+
+      summaryContent.textContent = data.summary;
+
+      bulletsList.innerHTML = '';
+      data.bullet_points.forEach((point, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 p-3 rounded-xl bg-slate-900/55 border border-slate-800/80 text-slate-200 text-sm sm:text-[15px] leading-relaxed';
+        li.innerHTML = `
+          <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold flex items-center justify-center">${idx + 1}</span>
+          <span>${escapeHtml(point)}</span>
+        `;
+        bulletsList.appendChild(li);
+      });
+
+      jsonContent.textContent = JSON.stringify(data, null, 2);
+
+      resultsCard.classList.remove('hidden');
+      switchTab(tabSummary, paneSummary);
+      if (scroll) {
+        resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // Build A4 PDF report HTML (works for Kannada, Hindi, Tamil, Telugu, Malayalam, Japanese, Russian, French, German, English)
+    function buildPdfSheetHtml(data, thumbSrc) {
+      const nowStr = new Date().toLocaleString();
+      const pct = data.stats.transcript_words > 0
+        ? Math.max(0, Math.round((1 - (data.stats.summary_words / data.stats.transcript_words)) * 100))
+        : 0;
+
+      const bulletsHtml = (data.bullet_points || []).map((pt, i) => `
+        <div style="display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #4f46e5; border-radius:6px; margin-bottom:8px;">
+          <span style="font-weight:700; color:#4f46e5; font-size:13px; min-width:18px;">${i + 1}.</span>
+          <span style="font-size:13.5px; line-height:1.65; color:#1e293b;">${escapeHtml(pt)}</span>
+        </div>
+      `).join('');
+
+      return `
+        <div id="pdf-sheet-inner" style="width:794px; padding:38px 42px; background:#ffffff; color:#0f172a; box-sizing:border-box; font-family:'Plus Jakarta Sans','Noto Sans','Noto Sans Kannada','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Malayalam','Noto Sans JP',sans-serif;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:14px; margin-bottom:20px;">
+            <div>
+              <div style="display:inline-block; padding:3px 10px; background:#eef2ff; color:#4338ca; border-radius:999px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">
+                YouTube AI Summary Report
+              </div>
+              <div style="font-size:11px; color:#64748b; margin-top:6px;">Generated on ${escapeHtml(nowStr)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:12px; font-weight:700; color:#4f46e5;">${escapeHtml(data.language_name || 'English')}</div>
+              <div style="font-size:11px; color:#64748b; margin-top:2px;">Model: LaMini-Flan-T5</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:18px; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:20px;">
+            ${thumbSrc ? `<img src="${thumbSrc}" crossorigin="anonymous" style="width:168px; height:94px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0;" />` : ''}
+            <div style="flex:1; min-width:0;">
+              <h1 style="font-size:17px; font-weight:800; color:#0f172a; margin:0 0 6px 0; line-height:1.35;">${escapeHtml(data.title || 'YouTube Video Summary')}</h1>
+              <div style="font-size:11.5px; color:#4f46e5; word-break:break-all;">https://www.youtube.com/watch?v=${escapeHtml(data.video_id)}</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:22px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:10px; text-transform:uppercase; color:#64748b; font-weight:700;">Transcript</div>
+              <div style="font-size:16px; font-weight:800; color:#0f172a; margin-top:2px;">${data.stats.transcript_words.toLocaleString()} words</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:10px; text-transform:uppercase; color:#64748b; font-weight:700;">Summary</div>
+              <div style="font-size:16px; font-weight:800; color:#4f46e5; margin-top:2px;">${data.stats.summary_words.toLocaleString()} words</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:10px; text-transform:uppercase; color:#64748b; font-weight:700;">Compression</div>
+              <div style="font-size:16px; font-weight:800; color:#059669; margin-top:2px;">${pct}% reduced</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:10px; text-transform:uppercase; color:#64748b; font-weight:700;">Speed</div>
+              <div style="font-size:16px; font-weight:800; color:#d97706; margin-top:2px;">${data.stats.processing_time_sec}s</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:22px;">
+            <h2 style="font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#334155; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin:0 0 10px 0;">
+              Executive Summary
+            </h2>
+            <p style="font-size:14px; line-height:1.75; color:#1e293b; margin:0; text-align:left;">
+              ${escapeHtml(data.summary)}
+            </p>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <h2 style="font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#334155; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin:0 0 10px 0;">
+              Key Takeaways
+            </h2>
+            ${bulletsHtml}
+          </div>
+
+          <div style="border-top:1px solid #e2e8f0; padding-top:12px; font-size:11px; color:#94a3b8; display:flex; justify-content:space-between;">
+            <span>Abstractive Summarization • LaMini-Flan-T5</span>
+            <span>Video ID: ${escapeHtml(data.video_id)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadSameOriginThumbnailDataUrl(videoId) {
+      try {
+        const res = await fetch(`${API_BASE}/api/thumbnail/${videoId}`);
+        if (!res.ok) return '';
+        const blob = await res.blob();
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result || '');
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(blob);
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    // Download real server-generated PDF containing the summary and key takeaways
+    downloadPdfBtn.addEventListener('click', async () => {
+      if (!currentResponseData) return;
+
+      downloadPdfBtn.disabled = true;
+      pdfBtnText.textContent = 'Creating PDF...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/export-pdf`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            video_id: currentResponseData.video_id,
+            title: currentResponseData.title || 'YouTube Video Summary',
+            summary: currentResponseData.summary,
+            bullet_points: currentResponseData.bullet_points || [],
+            language: currentResponseData.language || 'en',
+            language_name: currentResponseData.language_name || 'English',
+            transcript_words: currentResponseData.stats?.transcript_words || 0,
+            summary_words: currentResponseData.stats?.summary_words || 0,
+            processing_time_sec: currentResponseData.stats?.processing_time_sec || 0,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error('Server PDF generation failed');
+        }
+
+        const pdfBlob = await res.blob();
+        if (!pdfBlob || pdfBlob.size === 0) {
+          throw new Error('Generated PDF was empty');
+        }
+
+        const rawTitle = (currentResponseData.title || currentResponseData.video_id || 'youtube_summary')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48) || currentResponseData.video_id || 'summary';
+        const langCode = currentResponseData.language || 'en';
+        const filename = `${rawTitle}_${langCode}_summary.pdf`;
+
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      } catch (err) {
+        console.error('PDF export error:', err);
+        const printFallback = document.getElementById('pdf-print-fallback');
+        printFallback.innerHTML = buildPdfSheetHtml(currentResponseData, '');
+        window.print();
+      } finally {
+        downloadPdfBtn.disabled = false;
+        pdfBtnText.textContent = 'Download PDF';
+      }
+    });
+  </script>
+</body>
+</html>
