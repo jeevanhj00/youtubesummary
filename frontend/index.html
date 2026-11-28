@@ -457,9 +457,12 @@
   <div id="pdf-print-fallback" class="hidden p-8 bg-white text-slate-900"></div>
 
   <script>
-    const API_BASE = window.location.origin.includes('http') && !window.location.origin.includes('5500')
-      ? window.location.origin
-      : 'http://localhost:8000';
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramApi = urlParams.get('api');
+    if (paramApi) localStorage.setItem('yt_api_base', paramApi.replace(/\/+$/, ''));
+
+    const isStaticHost = window.location.protocol === 'file:' || window.location.origin.includes('5500') || window.location.hostname.endsWith('github.io');
+    let API_BASE = localStorage.getItem('yt_api_base') || (isStaticHost ? 'http://localhost:8000' : window.location.origin);
 
     const LANGUAGES = [
       { code: 'en', name: 'English', native: 'English', flag: '🇬🇧' },
@@ -612,7 +615,19 @@
       detectDebounceTimer = setTimeout(() => autoDetectLanguageForUrl(val), 250);
     }
 
-    // Health Poll
+    // Health Poll + click-to-configure API URL when hosted on GitHub Pages
+    const backendStatusBtn = document.getElementById('backend-status');
+    backendStatusBtn.style.cursor = 'pointer';
+    backendStatusBtn.title = 'Click to set backend API URL';
+    backendStatusBtn.addEventListener('click', () => {
+      const nextUrl = prompt('Backend API URL (e.g. https://your-space.hf.space or http://localhost:8000):', API_BASE);
+      if (nextUrl && nextUrl.trim()) {
+        API_BASE = nextUrl.trim().replace(/\/+$/, '');
+        localStorage.setItem('yt_api_base', API_BASE);
+        checkHealth();
+      }
+    });
+
     async function checkHealth() {
       try {
         const res = await fetch(`${API_BASE}/api/health`);

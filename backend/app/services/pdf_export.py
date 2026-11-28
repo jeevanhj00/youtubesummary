@@ -5,6 +5,7 @@ import html
 import logging
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import urllib.request
@@ -18,11 +19,18 @@ _BROWSER_CANDIDATES = [
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
 ]
 
 
 def _find_browser_executable() -> Optional[str]:
-    """Locate Chrome or Edge executable for headless PDF generation."""
+    """Locate Chrome, Chromium, or Edge executable for headless PDF generation."""
+    for name in ("chromium", "chromium-browser", "google-chrome", "msedge", "chrome"):
+        found = shutil.which(name)
+        if found:
+            return found
     for path in _BROWSER_CANDIDATES:
         if os.path.exists(path):
             return path
