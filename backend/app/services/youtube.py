@@ -14,7 +14,7 @@ from youtube_transcript_api import YouTubeTranscriptApi
 class _TimeoutSession(requests.Session):
     """Requests Session enforcing a strict per-request timeout so YouTube never hangs."""
 
-    def __init__(self, timeout: float = 2.5):
+    def __init__(self, timeout: float = 4.5):
         super().__init__()
         self._timeout = timeout
 

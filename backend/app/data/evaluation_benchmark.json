@@ -1,0 +1,147 @@
+[
+  {
+    "video_id": "bench_ml_transformers",
+    "title": "Introduction to Deep Neural Networks and Transformer Architectures",
+    "category": "Computer Science",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Hello everyone and welcome back to the channel.", "start": 0.0, "duration": 2.0},
+      {"text": "Before we start, remember to check the links below and adjust your playback speed if you like.", "start": 2.1, "duration": 3.0},
+      {"text": "Machine learning algorithms learn statistical patterns directly from training data rather than relying on hard-coded rules.", "start": 5.2, "duration": 4.0},
+      {"text": "Supervised learning trains models using labeled input-output pairs to predict continuous or categorical targets accurately.", "start": 9.3, "duration": 4.2},
+      {"text": "Unsupervised learning discovers hidden clusters and latent structures inside unlabeled datasets.", "start": 13.6, "duration": 3.8},
+      {"text": "Deep neural networks stack multiple layers of artificial neurons with nonlinear activation functions to extract hierarchical representations.", "start": 17.5, "duration": 4.5},
+      {"text": "Backpropagation computes gradients of the loss function with respect to each weight using the chain rule.", "start": 22.1, "duration": 4.0},
+      {"text": "Transformer architectures replace sequential recurrence with self-attention mechanisms so tokens can be processed in parallel.", "start": 26.2, "duration": 4.5},
+      {"text": "Self-attention weighs the relevance of every token against all other tokens in the context window.", "start": 30.8, "duration": 4.0},
+      {"text": "For example, in language translation, attention aligns source words with distant target words without vanishing gradients.", "start": 34.9, "duration": 4.2},
+      {"text": "I hope you enjoyed this quick overview and let me know in the comments what topic we should cover next.", "start": 39.2, "duration": 3.2},
+      {"text": "In summary, deep learning and transformers form the core foundation of modern natural language processing and computer vision.", "start": 42.5, "duration": 4.0}
+    ],
+    "reference_summary": "Machine learning learns patterns from data using supervised learning on labeled pairs and unsupervised learning on unlabeled data. Deep neural networks extract hierarchical features using layered neurons trained via backpropagation. Transformer architectures use self-attention to process tokens in parallel and capture long-range dependencies, forming the foundation of modern NLP and computer vision."
+  },
+  {
+    "video_id": "bench_python_opt",
+    "title": "Python Performance Optimization and Profiling Techniques",
+    "category": "Programming",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Hey folks, glad to see you again on this Tuesday morning.", "start": 0.0, "duration": 2.2},
+      {"text": "Today we are talking about making Python programs run significantly faster in production.", "start": 2.3, "duration": 3.2},
+      {"text": "Built-in hash-based data structures such as dictionaries and sets provide average O(1) lookup time compared to O(n) linear scans in lists.", "start": 5.6, "duration": 4.5},
+      {"text": "List comprehensions execute loops inside C-level bytecode, making them faster than appending inside standard Python for-loops.", "start": 10.2, "duration": 4.2},
+      {"text": "Avoid repeated global variable lookups inside tight loops by binding frequently accessed functions to local variables.", "start": 14.5, "duration": 4.0},
+      {"text": "For numerical computing, vectorizing operations with NumPy arrays eliminates Python interpreter loop overhead.", "start": 18.6, "duration": 4.0},
+      {"text": "For example, multiplying two million-element NumPy vectors is orders of magnitude faster than iterating element by element.", "start": 22.7, "duration": 4.2},
+      {"text": "Remember to always measure bottlenecks with cProfile before rewriting clean code prematurely.", "start": 27.0, "duration": 3.8},
+      {"text": "A huge advantage of profiling first is saving engineering hours while targeting the exact slow function.", "start": 30.9, "duration": 3.8},
+      {"text": "Thanks for watching today, grab a coffee, and see you in the next coding session.", "start": 34.8, "duration": 3.0}
+    ],
+    "reference_summary": "Python performance improves by choosing O(1) dictionaries and sets over linear list lookups, using list comprehensions, and binding globals to local scope. Numerical workloads should use vectorized NumPy arrays to avoid interpreter overhead. Developers should profile bottlenecks with cProfile before optimizing."
+  },
+  {
+    "video_id": "bench_dsa_graphs",
+    "title": "Graph Algorithms: BFS, DFS, and Dijkstra Shortest Path",
+    "category": "Computer Science",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Welcome to Computer Science 201 lecture on graph traversal algorithms.", "start": 0.0, "duration": 2.5},
+      {"text": "Please make sure your assignment repositories are submitted before Friday evening.", "start": 2.6, "duration": 2.8},
+      {"text": "A graph is defined as a collection of vertices connected by edges, which may be directed or undirected and weighted or unweighted.", "start": 5.5, "duration": 4.5},
+      {"text": "Breadth-First Search explores a graph level by level using a First-In-First-Out queue and guarantees the shortest path in unweighted graphs.", "start": 10.1, "duration": 4.8},
+      {"text": "Depth-First Search uses a stack or recursion to explore each branch as far as possible before backtracking.", "start": 15.0, "duration": 4.2},
+      {"text": "Both BFS and DFS run in O(V + E) time complexity when implemented with adjacency lists.", "start": 19.3, "duration": 3.8},
+      {"text": "For weighted graphs with non-negative edge weights, Dijkstra's algorithm maintains a priority queue to greedily find shortest paths from a source vertex.", "start": 23.2, "duration": 5.0},
+      {"text": "However, a key limitation of Dijkstra's algorithm is that it fails when graphs contain negative edge weights.", "start": 28.3, "duration": 4.0},
+      {"text": "For example, GPS navigation maps intersections as vertices and road travel times as edge weights.", "start": 32.4, "duration": 4.0},
+      {"text": "We will pause here for a short break and resume with Bellman-Ford next week.", "start": 36.5, "duration": 3.0}
+    ],
+    "reference_summary": "A graph consists of vertices and edges. Breadth-First Search uses a queue to find shortest paths in unweighted graphs, while Depth-First Search explores branches deeply via recursion or a stack; both run in O(V + E) time. Dijkstra's algorithm uses a priority queue for shortest paths in non-negative weighted graphs but cannot handle negative edge weights."
+  },
+  {
+    "video_id": "bench_linear_algebra",
+    "title": "Linear Algebra: Eigenvalues, Eigenvectors, and Matrix Transformations",
+    "category": "Mathematics",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Good morning class, today we continue our series on linear algebra foundations.", "start": 0.0, "duration": 2.5},
+      {"text": "Before diving in, let us quickly adjust the projector brightness so everyone at the back can read.", "start": 2.6, "duration": 3.0},
+      {"text": "A matrix represents a linear transformation that stretches, rotates, or shears vectors in coordinate space.", "start": 5.7, "duration": 4.0},
+      {"text": "An eigenvector of a square matrix A is defined as a nonzero vector v whose direction remains unchanged after multiplying by A.", "start": 9.8, "duration": 4.5},
+      {"text": "This relationship is expressed by the fundamental formula A v = lambda v, where lambda is the scalar eigenvalue.", "start": 14.4, "duration": 4.5},
+      {"text": "To compute eigenvalues, we solve the characteristic equation det(A - lambda I) = 0.", "start": 19.0, "duration": 4.0},
+      {"text": "For example, in Principal Component Analysis, eigenvectors of the covariance matrix identify directions of maximum data variance.", "start": 23.1, "duration": 4.5},
+      {"text": "Diagonalizing a matrix using its eigenbasis simplifies computing high matrix powers in dynamical systems.", "start": 27.7, "duration": 4.2},
+      {"text": "Take five minutes to review the practice sheet on your desk.", "start": 32.0, "duration": 2.5}
+    ],
+    "reference_summary": "Matrices represent linear transformations in vector space. An eigenvector is a nonzero vector whose direction stays invariant under transformation A, satisfying A v = lambda v where lambda is the eigenvalue found via det(A - lambda I) = 0. Eigendecomposition powers applications such as Principal Component Analysis and matrix exponentiation."
+  },
+  {
+    "video_id": "bench_os_memory",
+    "title": "Operating Systems: Virtual Memory, Paging, and TLB Caching",
+    "category": "Computer Science",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Welcome back to Operating Systems module four.", "start": 0.0, "duration": 2.2},
+      {"text": "Virtual memory is an abstraction that gives each running process the illusion of a private, contiguous address space.", "start": 2.3, "duration": 4.5},
+      {"text": "Paging divides virtual memory into fixed-size blocks called pages and physical RAM into matching frames.", "start": 6.9, "duration": 4.2},
+      {"text": "The Memory Management Unit translates virtual addresses into physical addresses using per-process page tables.", "start": 11.2, "duration": 4.2},
+      {"text": "Because reading page tables from main RAM on every instruction is slow, CPUs include a Translation Lookaside Buffer or TLB hardware cache.", "start": 15.5, "duration": 4.8},
+      {"text": "A page fault occurs when a process accesses a valid virtual page that currently resides on disk swap space rather than RAM.", "start": 20.4, "duration": 4.5},
+      {"text": "The main advantage of paging is eliminating external fragmentation and enabling safe memory isolation between processes.", "start": 25.0, "duration": 4.5},
+      {"text": "A disadvantage is internal fragmentation inside the last partially filled page and page table memory overhead.", "start": 29.6, "duration": 4.2},
+      {"text": "By the way, office hours are moved to Thursday at 3 PM.", "start": 33.9, "duration": 2.5}
+    ],
+    "reference_summary": "Virtual memory provides each process an isolated contiguous address space via paging, which maps fixed-size virtual pages to physical RAM frames through page tables. A hardware TLB caches translations to speed up lookups, and missing pages trigger page faults loaded from disk. Paging eliminates external fragmentation and enforces isolation despite minor internal fragmentation."
+  },
+  {
+    "video_id": "bench_physics_thermo",
+    "title": "Thermodynamics: Laws of Energy, Entropy, and Heat Engines",
+    "category": "Science",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Hello students, welcome to Physics 102 on classical thermodynamics.", "start": 0.0, "duration": 2.2},
+      {"text": "Let us make sure our microphones are working properly before we begin.", "start": 2.3, "duration": 2.2},
+      {"text": "The First Law of Thermodynamics states that energy is conserved, expressed as delta U = Q - W where Q is heat added and W is work done.", "start": 4.6, "duration": 5.0},
+      {"text": "The Second Law of Thermodynamics introduces entropy, stating that the total entropy of an isolated system never decreases over time.", "start": 9.7, "duration": 4.8},
+      {"text": "A heat engine converts thermal energy into mechanical work by operating between a hot reservoir and a cold sink.", "start": 14.6, "duration": 4.2},
+      {"text": "Carnot efficiency sets the theoretical maximum efficiency of any heat engine as eta = 1 - T_cold / T_hot.", "start": 18.9, "duration": 4.5},
+      {"text": "For example, power plants and automobile engines are fundamentally bounded by this Carnot thermal limit.", "start": 23.5, "duration": 4.0},
+      {"text": "Do not forget to bring your scientific calculators to tomorrow's lab.", "start": 27.6, "duration": 2.5}
+    ],
+    "reference_summary": "The First Law of Thermodynamics establishes energy conservation via delta U = Q - W. The Second Law states that isolated system entropy never decreases, limiting heat engines operating between hot and cold reservoirs to a maximum Carnot efficiency of 1 - T_cold / T_hot."
+  },
+  {
+    "video_id": "bench_db_indexing",
+    "title": "Database Engineering: B-Tree Indexes and Query Optimization",
+    "category": "Engineering",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Welcome to database internals tutorial.", "start": 0.0, "duration": 2.0},
+      {"text": "A database index is a disk-backed data structure that accelerates row retrieval without scanning the entire table.", "start": 2.1, "duration": 4.2},
+      {"text": "Relational databases commonly use balanced B-Tree or B+Tree indexes because they minimize disk I/O operations with O(log n) search depth.", "start": 6.4, "duration": 4.8},
+      {"text": "In a B+Tree, all actual record pointers live in the leaf nodes, which are linked sequentially for fast range queries.", "start": 11.3, "duration": 4.5},
+      {"text": "For example, querying orders between two dates benefits dramatically from an index on the timestamp column.", "start": 15.9, "duration": 4.2},
+      {"text": "However, a key disadvantage of over-indexing is slower INSERT, UPDATE, and DELETE operations because every index must also be updated.", "start": 20.2, "duration": 4.8},
+      {"text": "Remember to inspect query execution plans with EXPLAIN ANALYZE before adding composite indexes.", "start": 25.1, "duration": 3.8},
+      {"text": "Thanks for tuning in and subscribe for more system design videos.", "start": 29.0, "duration": 2.5}
+    ],
+    "reference_summary": "Database indexes accelerate lookups without full table scans using balanced B-Tree and B+Tree structures that achieve O(log n) disk access and support range queries via linked leaves. While indexes speed up reads, excessive indexing slows writes because inserts and updates must maintain each index."
+  },
+  {
+    "video_id": "bench_cloud_containers",
+    "title": "Cloud Computing: Docker Containers vs Virtual Machines",
+    "category": "Technology",
+    "is_educational": true,
+    "transcript": [
+      {"text": "Hi everyone, welcome back to Cloud Architecture Essentials.", "start": 0.0, "duration": 2.2},
+      {"text": "Virtual machines use a hypervisor to virtualize physical hardware and run a complete guest operating system inside each instance.", "start": 2.3, "duration": 4.8},
+      {"text": "Docker containers virtualize at the operating system level by sharing the host kernel while isolating processes with Linux namespaces and cgroups.", "start": 7.2, "duration": 5.0},
+      {"text": "Because containers avoid booting a full guest kernel, they start in milliseconds and consume far less RAM than virtual machines.", "start": 12.3, "duration": 4.5},
+      {"text": "For example, microservices packaged as Docker images run identically across developer laptops and Kubernetes production clusters.", "start": 16.9, "duration": 4.5},
+      {"text": "A trade-off is that virtual machines provide stronger hardware-level isolation for multi-tenant untrusted workloads.", "start": 21.5, "duration": 4.2},
+      {"text": "That wraps up today's comparison, leave your questions down below.", "start": 25.8, "duration": 2.5}
+    ],
+    "reference_summary": "Virtual machines run full guest operating systems over a hypervisor, offering strong hardware isolation at higher resource cost. Docker containers share the host OS kernel using namespaces and cgroups, enabling millisecond startup, low memory overhead, and consistent microservice portability."
+  }
+]

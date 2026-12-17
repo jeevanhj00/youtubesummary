@@ -7,6 +7,7 @@ from app.services.preprocess import (
     chunk_text,
     distill_long_transcript,
     extract_bullet_points,
+    trim_incomplete_sentence,
 )
 
 
@@ -121,6 +122,29 @@ class TestBulletPointsExtraction:
         bullets = extract_bullet_points(summary, min_bullets=4, max_bullets=6)
         assert len(bullets) >= 1
         assert bullets[0].startswith("This is a single short sentence.")
+
+
+class TestFastDistillationAndTrimming:
+    """Tests for fast (<10s) long-transcript distillation and sentence trimming."""
+
+    def test_distill_long_transcript_respects_budget_and_order(self):
+        sentences = [
+            f"Section {i} explains key transformer optimization concept number {i} in detail."
+            for i in range(1, 61)
+        ]
+        long_text = " ".join(sentences)
+        distilled = distill_long_transcript(long_text, tokenizer=None, max_input_tokens=200)
+        assert len(distilled.split()) < len(long_text.split())
+        assert "Section 1 " in distilled
+        assert len(distilled) > 0
+
+    def test_trim_incomplete_sentence_removes_trailing_fragment(self):
+        raw = "Transformers process tokens in parallel. Attention weights capture context across"
+        assert trim_incomplete_sentence(raw) == "Transformers process tokens in parallel."
+
+    def test_trim_incomplete_sentence_keeps_complete_text(self):
+        raw = "Transformers process tokens in parallel."
+        assert trim_incomplete_sentence(raw) == raw
 
 
 def test_distill_long_transcript_stays_within_budget():

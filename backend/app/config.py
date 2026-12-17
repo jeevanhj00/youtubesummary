@@ -28,7 +28,7 @@ try:
         CHUNK_OVERLAP_WORDS: int = 25
 
         # Generation parameters
-        NUM_BEAMS: int = 1
+        NUM_BEAMS: int = 2
         NO_REPEAT_NGRAM_SIZE: int = 3
 
         # CORS origins allowed
@@ -66,14 +66,15 @@ except ImportError:
         APP_VERSION: str = "1.0.0"
         DEBUG: bool = False
 
-        MODEL_NAME: str = "MBZUAI/LaMini-Flan-T5-248M"
+        MODEL_NAME: str = "MBZUAI/LaMini-Flan-T5-77M"
         DEVICE: str = ""
+        CPU_THREADS: int = 0
 
-        MAX_INPUT_TOKENS: int = 512
-        CHUNK_WORD_TARGET: int = 400
-        CHUNK_OVERLAP_WORDS: int = 50
+        MAX_INPUT_TOKENS: int = 360
+        CHUNK_WORD_TARGET: int = 280
+        CHUNK_OVERLAP_WORDS: int = 25
 
-        NUM_BEAMS: int = 4
+        NUM_BEAMS: int = 1
         NO_REPEAT_NGRAM_SIZE: int = 3
 
         CORS_ORIGINS: Union[List[str], str] = [

@@ -12,15 +12,20 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 from app.config import settings
 from app.schemas import SummaryLength
-from app.services.preprocess import chunk_text, distill_long_transcript
+from app.services.preprocess import (
+    chunk_text,
+    distill_long_transcript,
+    filter_boilerplate_sentences,
+    trim_incomplete_sentence,
+)
 
 logger = logging.getLogger(__name__)
 
 # Generation parameter profiles tuned for fast (<10s), informative summaries
 LENGTH_CONFIGS = {
-    SummaryLength.SHORT: {"min_length": 25, "max_new_tokens": 60},
-    SummaryLength.MEDIUM: {"min_length": 45, "max_new_tokens": 95},
-    SummaryLength.DETAILED: {"min_length": 70, "max_new_tokens": 135},
+    SummaryLength.SHORT: {"min_length": 25, "max_new_tokens": 65},
+    SummaryLength.MEDIUM: {"min_length": 55, "max_new_tokens": 135},
+    SummaryLength.DETAILED: {"min_length": 80, "max_new_tokens": 165},
 }
 
 
@@ -134,27 +139,27 @@ class SummarizerService:
         elapsed = time.time() - start_time
         logger.info("Model '%s' ready on %s in %.2f seconds.", self.model_name, self.device, elapsed)
 
-    def _generate_single_chunk_summary(
+    def generate_text(
         self,
-        text: str,
-        min_length: int,
-        max_new_tokens: int,
+        prompt: str,
+        min_length: int = 20,
+        max_new_tokens: int = 120,
+        max_input_tokens: Optional[int] = None,
     ) -> str:
-        """Run fast inference on a single text context under torch.inference_mode()."""
+        """Run fast instruction-prompted inference on LaMini-Flan-T5 under torch.inference_mode()."""
         if not self._is_loaded or self.model is None or self.tokenizer is None:
             raise RuntimeError("Summarizer model is not loaded.")
 
-        prompt = f"Summarize the following text:\n{text.strip()}"
-
+        token_limit = max_input_tokens or self.max_input_tokens
         inputs = self.tokenizer(
             prompt,
             return_tensors="pt",
-            max_length=self.max_input_tokens,
+            max_length=token_limit,
             truncation=True,
         ).to(self.device)
 
         with torch.inference_mode():
-            summary_ids = self.model.generate(
+            output_ids = self.model.generate(
                 inputs["input_ids"],
                 attention_mask=inputs.get("attention_mask"),
                 num_beams=self.num_beams,
@@ -166,7 +171,22 @@ class SummarizerService:
                 length_penalty=1.0,
             )
 
-        return self.tokenizer.decode(summary_ids[0], skip_special_tokens=True).strip()
+        decoded = self.tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
+        return trim_incomplete_sentence(decoded)
+
+    def _generate_single_chunk_summary(
+        self,
+        text: str,
+        min_length: int,
+        max_new_tokens: int,
+    ) -> str:
+        """Run fast inference on a single text context under torch.inference_mode()."""
+        prompt = f"Summarize the following text:\n{text.strip()}"
+        return self.generate_text(
+            prompt=prompt,
+            min_length=min_length,
+            max_new_tokens=max_new_tokens,
+        )
 
     def summarize_transcript(
         self,
@@ -199,16 +219,18 @@ class SummarizerService:
 
         total_chunks = len(chunks)
 
+        focused_transcript = filter_boilerplate_sentences(cleaned_transcript)
+
         if total_chunks == 1:
             logger.info("Transcript fits in 1 chunk. Performing direct summarization.")
-            context_text = chunks[0]
+            context_text = focused_transcript
         else:
             logger.info(
                 "Distilling %d-chunk transcript into high-salience context for fast single-pass inference...",
                 total_chunks,
             )
             context_text = distill_long_transcript(
-                text=cleaned_transcript,
+                text=focused_transcript,
                 tokenizer=self.tokenizer,
                 max_input_tokens=self.max_input_tokens,
                 prompt_prefix="Summarize the following text:\n",

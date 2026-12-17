@@ -45,6 +45,8 @@ def test_summarize_endpoint_success(test_client: TestClient, sample_raw_transcri
         assert 0.0 <= stats["compression_ratio"] <= 1.0 or stats["compression_ratio"] >= 0.0
         assert stats["chunks"] >= 1
         assert "processing_time_sec" in stats
+        assert isinstance(stats["accuracy"], float)
+        assert 0.0 <= stats["accuracy"] <= 1.0
 
 
 def test_summarize_lru_cache(test_client: TestClient, sample_raw_transcript, mock_summarizer):

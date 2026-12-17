@@ -36,6 +36,7 @@ def mock_summarizer():
     original_tokenizer = summarizer_service.tokenizer
     original_model = summarizer_service.model
     original_summarize = summarizer_service.summarize_transcript
+    original_generate_text = summarizer_service.generate_text
 
     # Setup mock tokenizer
     mock_tok = MagicMock()
@@ -58,7 +59,14 @@ def mock_summarizer():
         )
         return summary_text, 1
 
+    def fake_generate_text(prompt: str, min_length: int = 20, max_new_tokens: int = 120, max_input_tokens: Any = None):
+        return (
+            "Machine learning and transformer architectures use self-attention to process sequential data in parallel. "
+            "Backpropagation and layered neural networks enable hierarchical feature learning for modern AI."
+        )
+
     summarizer_service.summarize_transcript = fake_summarize
+    summarizer_service.generate_text = fake_generate_text
 
     yield summarizer_service
 
@@ -67,4 +75,5 @@ def mock_summarizer():
     summarizer_service.tokenizer = original_tokenizer
     summarizer_service.model = original_model
     summarizer_service.summarize_transcript = original_summarize
+    summarizer_service.generate_text = original_generate_text
     summarizer_service.cache.clear()

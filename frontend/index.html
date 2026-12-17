@@ -134,11 +134,18 @@
               ⚡ &lt;10s Engine
             </span>
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">LaMini-Flan-T5 • 10 Languages • Instant PDF Export</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">LaMini-Flan-T5 • Summaries • Study Notes • Model Evaluation</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          id="nav-eval-btn"
+          class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-colors"
+        >
+          📊 Evaluation Dashboard
+        </button>
         <div id="backend-status" class="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/70">
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="status-dot"></span>
           <span id="status-text" class="text-slate-300">Connecting...</span>
@@ -152,16 +159,18 @@
 
     <!-- Hero -->
     <div class="text-center max-w-3xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium mb-3">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium mb-3">
         <span>🌐 Multi-Language Summaries</span>
         <span class="text-slate-600">•</span>
-        <span>📄 One-Click PDF Report</span>
+        <span>📚 Academic Study Notes (PDF &amp; DOCX)</span>
+        <span class="text-slate-600">•</span>
+        <span>📊 Model Evaluation Dashboard</span>
       </div>
       <h2 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-emerald-200 tracking-tight">
-        Summarize Any YouTube Video in Seconds
+        Summarize, Study &amp; Evaluate Any YouTube Video
       </h2>
       <p class="mt-2.5 text-sm text-slate-400">
-        Paste any YouTube link to automatically detect its language, generate a fast summary under 10 seconds, and download a formatted PDF report.
+        Paste any YouTube URL to generate fast summaries, structured academic study notes with PDF/DOCX export, or evaluate LaMini-Flan-T5 classification performance.
       </p>
     </div>
 
@@ -216,8 +225,8 @@
           <p id="detected-title-preview" class="hidden text-xs text-slate-400 mt-2 truncate"></p>
         </div>
 
-        <!-- Bottom Controls: Length & Generate -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/70">
+        <!-- Bottom Controls: Length & 3 Primary Actions -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 border-t border-slate-800/70">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Summary Detail:</span>
 
@@ -243,16 +252,40 @@
             </label>
           </div>
 
-          <button
-            type="submit"
-            id="submit-btn"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <svg id="btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <span id="btn-text">Generate Summary</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="submit"
+              id="submit-btn"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <svg id="btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span id="btn-text">Generate Summary</span>
+            </button>
+
+            <button
+              type="button"
+              id="notes-btn"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <span id="notes-btn-text">Generate Study Notes</span>
+            </button>
+
+            <button
+              type="button"
+              id="eval-open-btn"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-300 font-semibold text-sm border border-cyan-500/40 hover:border-cyan-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span>Evaluate Model</span>
+            </button>
+          </div>
         </div>
 
         <!-- Quick Samples + Recent History -->
@@ -347,7 +380,7 @@
         </div>
 
         <!-- Metrics Grid -->
-        <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div class="glass-card rounded-2xl p-4 flex flex-col justify-center">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Transcript</span>
             <span id="stat-transcript-words" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</span>
@@ -373,6 +406,15 @@
             </div>
             <span id="stat-time" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0.0s</span>
             <span class="text-[11px] text-slate-500 mt-0.5" id="stat-chunks-tag">1 chunk</span>
+          </div>
+
+          <div id="stat-accuracy-card" title="Click to open full Evaluation Dashboard" class="col-span-2 sm:col-span-1 glass-card rounded-2xl p-4 flex flex-col justify-center border border-cyan-500/25 hover:border-cyan-400/60 cursor-pointer transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Accuracy</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">EVAL</span>
+            </div>
+            <span id="stat-accuracy" class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-1">--</span>
+            <span class="text-[11px] text-slate-500 mt-0.5">salience score</span>
           </div>
         </div>
       </div>
@@ -446,10 +488,348 @@
 
     </section>
 
+    <!-- FEATURE 2: Educational Study Notes Section -->
+    <section id="notes-card" class="hidden space-y-6">
+
+      <!-- Non-Educational Video Notice -->
+      <div id="non-educational-banner" class="hidden glass-card rounded-2xl p-6 border border-amber-500/40 bg-amber-950/20">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 text-amber-300 text-xl">
+            🎓
+          </div>
+          <div class="flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold text-amber-200">Non-Educational Content Detected</h3>
+              <span id="non-ed-title" class="text-xs text-slate-400"></span>
+            </div>
+            <p id="non-ed-message" class="text-sm text-amber-100/85 leading-relaxed"></p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-2">
+              <button type="button" id="non-ed-summarize-btn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+                ⚡ Generate Standard Summary Instead
+              </button>
+              <button type="button" id="non-ed-force-btn" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                Generate Notes Anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Study Notes Container -->
+      <div id="study-notes-container" class="hidden space-y-5">
+        <!-- Study Notes Header Card -->
+        <div class="glass rounded-2xl p-5 sm:p-6 shadow-2xl">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img id="notes-thumb" src="" alt="Video thumbnail" class="w-32 h-20 object-cover rounded-xl border border-slate-700 hidden sm:block shrink-0" />
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    📚 Academic Study Notes
+                  </span>
+                  <div id="notes-categories" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <h3 id="notes-topic-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug">Topic Name</h3>
+                <p id="notes-meta-line" class="text-xs text-slate-400"></p>
+              </div>
+            </div>
+
+            <!-- Export & Copy Actions -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="copy-notes-btn"
+                class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+              >
+                <span>📋</span>
+                <span id="copy-notes-text">Copy Markdown</span>
+              </button>
+              <button
+                type="button"
+                id="download-notes-pdf-btn"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/25 transition-all disabled:opacity-60"
+              >
+                <span>📄</span>
+                <span id="notes-pdf-text">Download PDF</span>
+              </button>
+              <button
+                type="button"
+                id="download-notes-docx-btn"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/25 transition-all disabled:opacity-60"
+              >
+                <span>📝</span>
+                <span id="notes-docx-text">Download DOCX</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Included Sections Pills -->
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-slate-500 mr-1">Included Sections:</span>
+            <div id="notes-sections-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Study Notes Body -->
+        <div id="notes-sections-body" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- FEATURE 1: Model Evaluation Dashboard -->
+    <section id="evaluation-card" class="hidden glass rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+            📊 LaMini-Flan-T5 Evaluation Suite
+          </div>
+          <h3 class="text-xl font-extrabold text-white">Model Evaluation Dashboard</h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Evaluates actual model outputs using Accuracy, Precision, Recall, F1-Score, and Confusion Matrix via scikit-learn, pandas, NumPy &amp; matplotlib/seaborn.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 self-start">
+          <button type="button" id="eval-mode-single-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white transition-colors">
+            Individual Video
+          </button>
+          <button type="button" id="eval-mode-multi-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors">
+            Multiple Videos
+          </button>
+        </div>
+      </div>
+
+      <!-- Evaluation Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-slate-900/50 border border-slate-800/80 rounded-xl p-4">
+
+        <!-- Left 2 Cols: Scope Specific Inputs -->
+        <div class="lg:col-span-2 space-y-3">
+          <!-- Single Video Controls -->
+          <div id="eval-single-inputs" class="space-y-3">
+            <div>
+              <label for="eval-single-url" class="block text-xs font-semibold text-slate-300 mb-1">
+                YouTube URL or Benchmark Video ID
+              </label>
+              <input
+                type="text"
+                id="eval-single-url"
+                placeholder="Paste YouTube URL or leave blank / pick a benchmark sample below"
+                class="w-full bg-[#090d18] border border-slate-700/80 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+            <div>
+              <label for="eval-single-ref" class="block text-xs font-semibold text-slate-300 mb-1">
+                Reference Summary <span class="text-slate-500 font-normal">(Optional — uses annotated reference or TF-IDF centrality oracle if omitted)</span>
+              </label>
+              <textarea
+                id="eval-single-ref"
+                rows="2"
+                placeholder="Optional: paste a human gold-standard summary to compare LaMini-Flan-T5 against..."
+                class="w-full bg-[#090d18] border border-slate-700/80 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Multiple Videos Controls -->
+          <div id="eval-multi-inputs" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer">
+                <input type="radio" name="eval-multi-source" value="benchmark" checked class="accent-cyan-500" />
+                <span>Annotated Benchmark Dataset (8 Videos)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer">
+                <input type="radio" name="eval-multi-source" value="custom" class="accent-cyan-500" />
+                <span>Custom Multiple YouTube URLs</span>
+              </label>
+            </div>
+
+            <div id="eval-benchmark-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scroll p-2 bg-[#090d18] rounded-lg border border-slate-800">
+              <p class="text-xs text-slate-500 col-span-2">Loading benchmark videos...</p>
+            </div>
+
+            <div id="eval-custom-urls-box" class="hidden">
+              <label for="eval-multi-urls" class="block text-xs font-semibold text-slate-300 mb-1">
+                Enter Multiple YouTube URLs (one per line)
+              </label>
+              <textarea
+                id="eval-multi-urls"
+                rows="3"
+                placeholder="https://www.youtube.com/watch?v=aircAruvnKk&#10;https://www.youtube.com/watch?v=kCc8FmEb1nY"
+                class="w-full bg-[#090d18] border border-slate-700/80 rounded-lg px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Col: Classification Settings & Run -->
+        <div class="flex flex-col justify-between gap-3 border-t lg:border-t-0 lg:border-l border-slate-800 pt-3 lg:pt-0 lg:pl-4">
+          <div class="space-y-3">
+            <div>
+              <label for="eval-class-mode" class="block text-xs font-semibold text-slate-300 mb-1">
+                Classification Matrix Type
+              </label>
+              <select id="eval-class-mode" class="w-full bg-[#090d18] border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="binary">Binary (2×2: Core Content vs Peripheral)</option>
+                <option value="multiclass">Multiclass (3×3: High / Moderate / Low Salience)</option>
+              </select>
+            </div>
+            <div>
+              <label for="eval-length" class="block text-xs font-semibold text-slate-300 mb-1">
+                Model Summary Length
+              </label>
+              <select id="eval-length" class="w-full bg-[#090d18] border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="short">Short</option>
+                <option value="medium" selected>Medium</option>
+                <option value="detailed">Detailed</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="run-eval-btn"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/25 transition-all disabled:opacity-50"
+          >
+            <span id="run-eval-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span id="run-eval-text">Run Evaluation</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Evaluation Error -->
+      <div id="eval-error-box" class="hidden rounded-xl p-4 bg-rose-950/30 border border-rose-500/40 text-xs text-rose-200"></div>
+
+      <!-- Evaluation Results Dashboard -->
+      <div id="eval-results-container" class="hidden space-y-6">
+
+        <!-- Methodology & Ground Truth Banner -->
+        <div class="rounded-xl p-4 bg-slate-900/70 border border-slate-800 text-xs space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-cyan-300">Documented Summary-Quality Classification Method</span>
+            <span id="eval-meta-badge" class="text-[11px] font-mono text-slate-400"></span>
+          </div>
+          <p id="eval-methodology-text" class="text-slate-300 leading-relaxed"></p>
+          <p class="text-slate-400">Ground Truth Source: <span id="eval-gt-source" class="text-slate-200 font-semibold"></span></p>
+        </div>
+
+        <!-- 4 Metric Score Cards (Accuracy, Precision, Recall, F1-Score) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-4 border border-indigo-500/25">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Accuracy</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">(TP+TN)/N</span>
+            </div>
+            <div id="metric-accuracy" class="text-3xl font-extrabold text-white mt-2">0.0%</div>
+            <div id="metric-accuracy-raw" class="text-[11px] font-mono text-slate-500 mt-1">score: 0.0000</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 border border-emerald-500/25">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Precision</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">TP/(TP+FP)</span>
+            </div>
+            <div id="metric-precision" class="text-3xl font-extrabold text-emerald-400 mt-2">0.0%</div>
+            <div id="metric-precision-raw" class="text-[11px] font-mono text-slate-500 mt-1">score: 0.0000</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 border border-cyan-500/25">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Recall</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">TP/(TP+FN)</span>
+            </div>
+            <div id="metric-recall" class="text-3xl font-extrabold text-cyan-400 mt-2">0.0%</div>
+            <div id="metric-recall-raw" class="text-[11px] font-mono text-slate-500 mt-1">score: 0.0000</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 border border-violet-500/25">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">F1-Score</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300">2PR/(P+R)</span>
+            </div>
+            <div id="metric-f1" class="text-3xl font-extrabold text-violet-400 mt-2">0.0%</div>
+            <div id="metric-f1-raw" class="text-[11px] font-mono text-slate-500 mt-1">score: 0.0000</div>
+          </div>
+        </div>
+
+        <!-- Confusion Matrix Heatmap + TP/TN/FP/FN Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-4 flex flex-col items-center">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3 self-start">
+              Confusion Matrix Heatmap (matplotlib / seaborn)
+            </h4>
+            <img id="cm-heatmap-img" src="" alt="Confusion Matrix Heatmap" class="w-full max-w-lg rounded-xl border border-slate-800" />
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                Confusion Matrix Counts (TP, TN, FP, FN)
+              </h4>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl p-3 bg-emerald-950/35 border border-emerald-500/30">
+                  <div class="text-[11px] font-semibold text-emerald-300">True Positive (TP)</div>
+                  <div id="cm-tp" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+                </div>
+                <div class="rounded-xl p-3 bg-indigo-950/35 border border-indigo-500/30">
+                  <div class="text-[11px] font-semibold text-indigo-300">True Negative (TN)</div>
+                  <div id="cm-tn" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+                </div>
+                <div class="rounded-xl p-3 bg-amber-950/35 border border-amber-500/30">
+                  <div class="text-[11px] font-semibold text-amber-300">False Positive (FP)</div>
+                  <div id="cm-fp" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+                </div>
+                <div class="rounded-xl p-3 bg-rose-950/35 border border-rose-500/30">
+                  <div class="text-[11px] font-semibold text-rose-300">False Negative (FN)</div>
+                  <div id="cm-fn" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+                </div>
+              </div>
+              <div id="cm-per-class-box" class="hidden pt-2 border-t border-slate-800/80 space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-400">Per-Class Breakdown (One-vs-Rest)</div>
+                <div id="cm-per-class-list" class="space-y-1 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Per-Video Evaluated Summaries -->
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                Evaluated Video Summaries
+              </h4>
+              <div id="eval-per-video-list" class="space-y-2.5 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actual vs Predicted Results Table -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Actual vs. Predicted Classifications
+            </h4>
+            <span id="eval-units-count" class="text-[11px] font-mono text-slate-400">0 units</span>
+          </div>
+          <div class="overflow-x-auto max-h-80 overflow-y-auto custom-scroll rounded-xl border border-slate-800">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-900/95 text-slate-400 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2.5 font-semibold border-b border-slate-800">#</th>
+                  <th class="px-3 py-2.5 font-semibold border-b border-slate-800">Video</th>
+                  <th class="px-3 py-2.5 font-semibold border-b border-slate-800">Transcript Unit</th>
+                  <th class="px-3 py-2.5 font-semibold border-b border-slate-800">Actual Class</th>
+                  <th class="px-3 py-2.5 font-semibold border-b border-slate-800">Predicted Class</th>
+                  <th class="px-3 py-2.5 font-semibold border-b border-slate-800">Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="eval-avp-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
   </main>
 
   <footer class="relative z-10 border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
-    <p>Abstractive Summarization of YouTube Videos • MBZUAI/LaMini-Flan-T5 • 10 Languages + PDF Export</p>
+    <p>YouTube AI Summarizer • MBZUAI/LaMini-Flan-T5 • Study Notes (PDF/DOCX) • Model Evaluation Dashboard</p>
   </footer>
 
   <!-- Hidden Clean A4 Template for Unicode-Safe PDF Export -->
@@ -519,6 +899,8 @@
     const statCompression = document.getElementById('stat-compression');
     const statTime = document.getElementById('stat-time');
     const statChunksTag = document.getElementById('stat-chunks-tag');
+    const statAccuracy = document.getElementById('stat-accuracy');
+    const statAccuracyCard = document.getElementById('stat-accuracy-card');
     const statModel = document.getElementById('stat-model');
     const speedBadge = document.getElementById('speed-badge');
 
@@ -820,6 +1202,7 @@
 
       errorCard.classList.add('hidden');
       resultsCard.classList.add('hidden');
+      notesCard.classList.add('hidden');
       loadingCard.classList.remove('hidden');
       submitBtn.disabled = true;
       btnText.textContent = 'Summarizing...';
@@ -923,6 +1306,11 @@
       statCompression.textContent = `${Math.max(0, pct)}%`;
       statTime.textContent = `${data.stats.processing_time_sec}s`;
       statChunksTag.textContent = `${data.stats.chunks} ${data.stats.chunks === 1 ? 'chunk' : 'chunks'}`;
+      if (typeof data.stats.accuracy === 'number') {
+        statAccuracy.textContent = `${(data.stats.accuracy * 100).toFixed(1)}%`;
+      } else {
+        statAccuracy.textContent = '--';
+      }
 
       if (data.stats.processing_time_sec <= 10) {
         speedBadge.textContent = '⚡ FAST';
@@ -1113,6 +1501,611 @@
         pdfBtnText.textContent = 'Download PDF';
       }
     });
+
+    // =========================================================================
+    // FEATURE 2: Educational Study Notes & PDF / DOCX Export
+    // =========================================================================
+    let currentNotesData = null;
+
+    const notesBtn = document.getElementById('notes-btn');
+    const notesBtnText = document.getElementById('notes-btn-text');
+    const notesCard = document.getElementById('notes-card');
+    const nonEducationalBanner = document.getElementById('non-educational-banner');
+    const nonEdTitle = document.getElementById('non-ed-title');
+    const nonEdMessage = document.getElementById('non-ed-message');
+    const nonEdSummarizeBtn = document.getElementById('non-ed-summarize-btn');
+    const nonEdForceBtn = document.getElementById('non-ed-force-btn');
+
+    const studyNotesContainer = document.getElementById('study-notes-container');
+    const notesThumb = document.getElementById('notes-thumb');
+    const notesCategories = document.getElementById('notes-categories');
+    const notesTopicTitle = document.getElementById('notes-topic-title');
+    const notesMetaLine = document.getElementById('notes-meta-line');
+    const notesSectionsPills = document.getElementById('notes-sections-pills');
+    const notesSectionsBody = document.getElementById('notes-sections-body');
+
+    const copyNotesBtn = document.getElementById('copy-notes-btn');
+    const copyNotesText = document.getElementById('copy-notes-text');
+    const downloadNotesPdfBtn = document.getElementById('download-notes-pdf-btn');
+    const notesPdfText = document.getElementById('notes-pdf-text');
+    const downloadNotesDocxBtn = document.getElementById('download-notes-docx-btn');
+    const notesDocxText = document.getElementById('notes-docx-text');
+
+    function formatHighlightedText(rawText) {
+      const escaped = escapeHtml(rawText || '');
+      return escaped.replace(/\*\*(.+?)\*\*/g, '<strong class="text-indigo-300 font-semibold">$1</strong>');
+    }
+
+    async function runStudyNotesGeneration(forceGenerate = false) {
+      const url = urlInput.value.trim();
+      if (!url) {
+        errorMsg.textContent = 'Please enter a YouTube video URL first.';
+        errorCard.classList.remove('hidden');
+        urlInput.focus();
+        return;
+      }
+
+      errorCard.classList.add('hidden');
+      resultsCard.classList.add('hidden');
+      notesCard.classList.add('hidden');
+      nonEducationalBanner.classList.add('hidden');
+      studyNotesContainer.classList.add('hidden');
+
+      notesBtn.disabled = true;
+      submitBtn.disabled = true;
+      notesBtnText.textContent = 'Generating Notes...';
+
+      loadingCard.classList.remove('hidden');
+      const startTs = performance.now();
+      liveTimer.textContent = '0.0s';
+      loadingBar.style.width = '25%';
+      setActiveStep(1, 'Extracting transcript & checking educational relevance...');
+      timerInterval = setInterval(() => {
+        liveTimer.textContent = `${((performance.now() - startTs) / 1000).toFixed(1)}s`;
+      }, 100);
+      stepTimeouts.push(setTimeout(() => {
+        loadingBar.style.width = '55%';
+        setActiveStep(2, 'Segmenting transcript into chronological sections...');
+      }, 900));
+      stepTimeouts.push(setTimeout(() => {
+        loadingBar.style.width = '82%';
+        setActiveStep(3, 'Generating structured study notes via LaMini-Flan-T5...');
+      }, 2000));
+
+      try {
+        const res = await fetch(`${API_BASE}/api/study-notes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, force_generate: forceGenerate }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to generate study notes.');
+
+        currentNotesData = data;
+        renderStudyNotesResult(data);
+        saveRecentHistory({ video_id: data.video_id, title: data.title || data.video_id });
+      } catch (err) {
+        errorMsg.textContent = err.message || 'Unable to generate study notes.';
+        errorCard.classList.remove('hidden');
+      } finally {
+        stopLoadingProgress();
+        loadingCard.classList.add('hidden');
+        notesBtn.disabled = false;
+        submitBtn.disabled = false;
+        notesBtnText.textContent = 'Generate Study Notes';
+      }
+    }
+
+    function renderStudyNotesResult(data) {
+      notesCard.classList.remove('hidden');
+
+      if (!data.is_educational || !data.notes) {
+        studyNotesContainer.classList.add('hidden');
+        nonEducationalBanner.classList.remove('hidden');
+        nonEdTitle.textContent = data.title ? `(${data.title})` : '';
+        nonEdMessage.textContent = data.message || 'Detailed academic notes are intended for educational content.';
+        notesCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      nonEducationalBanner.classList.add('hidden');
+      studyNotesContainer.classList.remove('hidden');
+
+      const n = data.notes;
+      notesThumb.src = data.thumbnail || '';
+      notesTopicTitle.textContent = n.topic_name || data.title || 'Academic Study Notes';
+      notesMetaLine.textContent = `${(data.transcript_words || 0).toLocaleString()} transcript words • ${n.sections_processed || 1} sections • Generated in ${data.processing_time_sec}s`;
+
+      notesCategories.innerHTML = '';
+      (data.detected_categories || ['Educational']).forEach(cat => {
+        const span = document.createElement('span');
+        span.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30';
+        span.textContent = cat;
+        notesCategories.appendChild(span);
+      });
+
+      notesSectionsPills.innerHTML = '';
+      (n.included_sections || []).forEach(sec => {
+        const pill = document.createElement('span');
+        pill.className = 'px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/70';
+        pill.textContent = sec;
+        notesSectionsPills.appendChild(pill);
+      });
+
+      const blocks = [];
+      let num = 1;
+
+      if (n.introduction) {
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Introduction</h4>
+            <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed">${formatHighlightedText(n.introduction)}</p>
+          </div>
+        `);
+      }
+
+      if (n.important_concepts && n.important_concepts.length) {
+        const items = n.important_concepts.map((c, idx) => `
+          <div class="p-3.5 rounded-xl bg-slate-900/65 border border-slate-800 border-l-4 border-l-indigo-500 space-y-1">
+            <div class="text-sm font-bold text-white">${idx + 1}. ${escapeHtml(c.heading)}</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${formatHighlightedText(c.explanation)}</p>
+          </div>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Important Concepts</h4>
+            <div class="space-y-2.5">${items}</div>
+          </div>
+        `);
+      }
+
+      if (n.definitions && n.definitions.length) {
+        const defs = n.definitions.map(d => `
+          <li class="p-3 rounded-xl bg-slate-900/55 border border-slate-800/80 text-sm text-slate-200">
+            <span class="font-bold text-cyan-300">${escapeHtml(d.term)}:</span> ${formatHighlightedText(d.definition)}
+          </li>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Definitions</h4>
+            <ul class="space-y-2">${defs}</ul>
+          </div>
+        `);
+      }
+
+      if (n.key_points && n.key_points.length) {
+        const pts = n.key_points.map((pt, idx) => `
+          <li class="flex items-start gap-3 text-sm text-slate-200 leading-relaxed">
+            <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span>${formatHighlightedText(pt)}</span>
+          </li>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Key Points</h4>
+            <ol class="space-y-2.5">${pts}</ol>
+          </div>
+        `);
+      }
+
+      if (n.detailed_explanations && n.detailed_explanations.length) {
+        const secs = n.detailed_explanations.map(sec => `
+          <div class="space-y-1.5 pb-3 border-b border-slate-800/70 last:border-b-0 last:pb-0">
+            <h5 class="text-sm font-bold text-indigo-300">${escapeHtml(sec.section_title)}</h5>
+            <p class="text-sm text-slate-200 leading-relaxed">${formatHighlightedText(sec.content)}</p>
+          </div>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Detailed Explanations</h4>
+            <div class="space-y-3">${secs}</div>
+          </div>
+        `);
+      }
+
+      if (n.examples && n.examples.length) {
+        const exs = n.examples.map((ex, idx) => `
+          <li class="p-3 rounded-xl bg-slate-900/55 border border-slate-800 text-sm text-slate-200">
+            <span class="font-bold text-amber-300 mr-1.5">Example ${idx + 1}:</span>${formatHighlightedText(ex)}
+          </li>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Examples</h4>
+            <ol class="space-y-2">${exs}</ol>
+          </div>
+        `);
+      }
+
+      if (n.important_formulas && n.important_formulas.length) {
+        const forms = n.important_formulas.map(f => `
+          <div class="p-3.5 rounded-xl bg-amber-950/25 border border-amber-500/30 space-y-1">
+            <div class="font-mono text-sm font-bold text-amber-300">${escapeHtml(f.formula)}</div>
+            <p class="text-xs sm:text-sm text-slate-300">${formatHighlightedText(f.explanation)}</p>
+          </div>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Important Formulas</h4>
+            <div class="space-y-2.5">${forms}</div>
+          </div>
+        `);
+      }
+
+      if (n.advantages_and_disadvantages && ((n.advantages_and_disadvantages.advantages || []).length || (n.advantages_and_disadvantages.disadvantages || []).length)) {
+        const advs = (n.advantages_and_disadvantages.advantages || []).map(a => `<li class="text-xs sm:text-sm text-slate-200">✓ ${formatHighlightedText(a)}</li>`).join('');
+        const diss = (n.advantages_and_disadvantages.disadvantages || []).map(d => `<li class="text-xs sm:text-sm text-slate-200">✕ ${formatHighlightedText(d)}</li>`).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Advantages and Disadvantages</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${advs ? `<div class="rounded-xl p-4 bg-emerald-950/25 border border-emerald-500/30 space-y-2"><div class="text-xs font-bold uppercase text-emerald-300">Advantages</div><ul class="space-y-1.5">${advs}</ul></div>` : ''}
+              ${diss ? `<div class="rounded-xl p-4 bg-rose-950/25 border border-rose-500/30 space-y-2"><div class="text-xs font-bold uppercase text-rose-300">Disadvantages / Limitations</div><ul class="space-y-1.5">${diss}</ul></div>` : ''}
+            </div>
+          </div>
+        `);
+      }
+
+      if (n.important_technical_terms && n.important_technical_terms.length) {
+        const terms = n.important_technical_terms.map(t => `
+          <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
+            <div class="text-xs font-bold text-indigo-300">${escapeHtml(t.term)}</div>
+            <p class="text-xs text-slate-300 leading-relaxed">${formatHighlightedText(t.context)}</p>
+          </div>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Important Technical Terms</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${terms}</div>
+          </div>
+        `);
+      }
+
+      if (n.summary) {
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 border border-indigo-500/30 bg-indigo-950/20 space-y-2">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-indigo-300">${num++}. Summary</h4>
+            <p class="text-sm sm:text-[15px] text-slate-100 leading-relaxed">${formatHighlightedText(n.summary)}</p>
+          </div>
+        `);
+      }
+
+      if (n.important_points_to_remember && n.important_points_to_remember.length) {
+        const rem = n.important_points_to_remember.map(r => `
+          <li class="flex items-start gap-2.5 text-sm text-emerald-100">
+            <span class="text-emerald-400 font-bold mt-0.5">★</span>
+            <span>${formatHighlightedText(r)}</span>
+          </li>
+        `).join('');
+        blocks.push(`
+          <div class="glass-card rounded-2xl p-5 border border-emerald-500/30 bg-emerald-950/20 space-y-2.5">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">${num++}. Important Points to Remember</h4>
+            <ul class="space-y-2">${rem}</ul>
+          </div>
+        `);
+      }
+
+      notesSectionsBody.innerHTML = blocks.join('');
+      notesCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    notesBtn.addEventListener('click', () => runStudyNotesGeneration(false));
+    nonEdForceBtn.addEventListener('click', () => runStudyNotesGeneration(true));
+    nonEdSummarizeBtn.addEventListener('click', () => {
+      notesCard.classList.add('hidden');
+      form.dispatchEvent(new Event('submit'));
+    });
+
+    copyNotesBtn.addEventListener('click', async () => {
+      if (!currentNotesData || !currentNotesData.markdown) return;
+      await navigator.clipboard.writeText(currentNotesData.markdown);
+      copyNotesText.textContent = 'Copied!';
+      setTimeout(() => { copyNotesText.textContent = 'Copy Markdown'; }, 2000);
+    });
+
+    async function downloadNotesFile(format) {
+      if (!currentNotesData || !currentNotesData.notes) return;
+      const isPdf = format === 'pdf';
+      const btn = isPdf ? downloadNotesPdfBtn : downloadNotesDocxBtn;
+      const labelEl = isPdf ? notesPdfText : notesDocxText;
+      const defaultLabel = isPdf ? 'Download PDF' : 'Download DOCX';
+
+      btn.disabled = true;
+      labelEl.textContent = isPdf ? 'Creating PDF...' : 'Creating DOCX...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/export-notes-${format}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            video_id: currentNotesData.video_id,
+            title: currentNotesData.title,
+            detected_categories: currentNotesData.detected_categories || [],
+            notes: currentNotesData.notes,
+          }),
+        });
+        if (!res.ok) throw new Error(`Failed to export ${format.toUpperCase()}`);
+        const blob = await res.blob();
+        if (!blob || blob.size === 0) throw new Error('Generated file was empty');
+
+        const safeBase = (currentNotesData.title || currentNotesData.video_id || 'study_notes')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48) || 'study_notes';
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${safeBase}_study_notes.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      } catch (err) {
+        errorMsg.textContent = err.message || `Export failed (${format.toUpperCase()})`;
+        errorCard.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        labelEl.textContent = defaultLabel;
+      }
+    }
+
+    downloadNotesPdfBtn.addEventListener('click', () => downloadNotesFile('pdf'));
+    downloadNotesDocxBtn.addEventListener('click', () => downloadNotesFile('docx'));
+
+    // =========================================================================
+    // FEATURE 1: Model Evaluation Dashboard
+    // =========================================================================
+    const evalOpenBtn = document.getElementById('eval-open-btn');
+    const navEvalBtn = document.getElementById('nav-eval-btn');
+    const evaluationCard = document.getElementById('evaluation-card');
+    const evalModeSingleBtn = document.getElementById('eval-mode-single-btn');
+    const evalModeMultiBtn = document.getElementById('eval-mode-multi-btn');
+    const evalSingleInputs = document.getElementById('eval-single-inputs');
+    const evalMultiInputs = document.getElementById('eval-multi-inputs');
+    const evalSingleUrl = document.getElementById('eval-single-url');
+    const evalSingleRef = document.getElementById('eval-single-ref');
+    const evalBenchmarkList = document.getElementById('eval-benchmark-list');
+    const evalCustomUrlsBox = document.getElementById('eval-custom-urls-box');
+    const evalMultiUrls = document.getElementById('eval-multi-urls');
+    const evalClassMode = document.getElementById('eval-class-mode');
+    const evalLength = document.getElementById('eval-length');
+    const runEvalBtn = document.getElementById('run-eval-btn');
+    const runEvalSpinner = document.getElementById('run-eval-spinner');
+    const runEvalText = document.getElementById('run-eval-text');
+    const evalErrorBox = document.getElementById('eval-error-box');
+    const evalResultsContainer = document.getElementById('eval-results-container');
+
+    let evalScope = 'single';
+    let benchmarkLoaded = false;
+
+    async function loadBenchmarkItems() {
+      if (benchmarkLoaded) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/evaluate/benchmark`);
+        if (!res.ok) throw new Error('Failed to load benchmark list');
+        const items = await res.json();
+        evalBenchmarkList.innerHTML = '';
+        items.forEach((item, idx) => {
+          const label = document.createElement('label');
+          label.className = 'flex items-start gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 cursor-pointer text-xs';
+          label.innerHTML = `
+            <input type="checkbox" class="bench-cb mt-0.5 accent-cyan-500" value="${escapeHtml(item.video_id)}" checked />
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-200 truncate">${escapeHtml(item.title)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(item.category)} • ${item.word_count} words</div>
+            </div>
+          `;
+          evalBenchmarkList.appendChild(label);
+        });
+        if (!evalSingleUrl.value.trim() && items.length) {
+          evalSingleUrl.placeholder = `Paste YouTube URL or benchmark ID (e.g. ${items[0].video_id})`;
+        }
+        benchmarkLoaded = true;
+      } catch {
+        evalBenchmarkList.innerHTML = '<p class="text-xs text-rose-300 col-span-2">Could not fetch benchmark metadata from backend.</p>';
+      }
+    }
+
+    function openEvaluationDashboard() {
+      evaluationCard.classList.remove('hidden');
+      const mainUrl = urlInput.value.trim();
+      if (mainUrl) {
+        evalSingleUrl.value = mainUrl;
+      }
+      loadBenchmarkItems();
+      evaluationCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    evalOpenBtn.addEventListener('click', openEvaluationDashboard);
+    navEvalBtn.addEventListener('click', openEvaluationDashboard);
+    statAccuracyCard.addEventListener('click', () => {
+      if (currentResponseData && currentResponseData.video_id) {
+        evalSingleUrl.value = `https://www.youtube.com/watch?v=${currentResponseData.video_id}`;
+      }
+      setEvalScope('single');
+      openEvaluationDashboard();
+    });
+
+    function setEvalScope(scope) {
+      evalScope = scope;
+      if (scope === 'single') {
+        evalModeSingleBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white transition-colors';
+        evalModeMultiBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors';
+        evalSingleInputs.classList.remove('hidden');
+        evalMultiInputs.classList.add('hidden');
+      } else {
+        evalModeMultiBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white transition-colors';
+        evalModeSingleBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors';
+        evalMultiInputs.classList.remove('hidden');
+        evalSingleInputs.classList.add('hidden');
+        loadBenchmarkItems();
+      }
+    }
+
+    evalModeSingleBtn.addEventListener('click', () => setEvalScope('single'));
+    evalModeMultiBtn.addEventListener('click', () => setEvalScope('multi'));
+
+    document.querySelectorAll('input[name="eval-multi-source"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const isBench = radio.value === 'benchmark';
+        evalBenchmarkList.classList.toggle('hidden', !isBench);
+        evalCustomUrlsBox.classList.toggle('hidden', isBench);
+      });
+    });
+
+    runEvalBtn.addEventListener('click', async () => {
+      evalErrorBox.classList.add('hidden');
+      runEvalBtn.disabled = true;
+      runEvalSpinner.classList.remove('hidden');
+      runEvalText.textContent = 'Running LaMini-Flan-T5 Evaluation...';
+
+      try {
+        let endpoint = '/api/evaluate/single';
+        let body = {};
+
+        if (evalScope === 'single') {
+          let targetUrl = evalSingleUrl.value.trim() || urlInput.value.trim();
+          if (!targetUrl) {
+            targetUrl = 'bench_ml_transformers';
+            evalSingleUrl.value = targetUrl;
+          }
+          body = {
+            url: targetUrl,
+            reference_summary: evalSingleRef.value.trim() || null,
+            length: evalLength.value,
+            classification_mode: evalClassMode.value,
+          };
+        } else {
+          endpoint = '/api/evaluate/batch';
+          const sourceType = document.querySelector('input[name="eval-multi-source"]:checked').value;
+          if (sourceType === 'benchmark') {
+            const selected = Array.from(document.querySelectorAll('.bench-cb:checked')).map(cb => cb.value);
+            if (selected.length === 0) throw new Error('Please select at least one benchmark video.');
+            body = {
+              urls: selected,
+              use_benchmark: true,
+              length: evalLength.value,
+              classification_mode: evalClassMode.value,
+            };
+          } else {
+            const urls = evalMultiUrls.value.split(/\r?\n/).map(u => u.trim()).filter(Boolean);
+            if (urls.length < 1) throw new Error('Please enter at least one YouTube URL.');
+            body = {
+              urls,
+              use_benchmark: false,
+              length: evalLength.value,
+              classification_mode: evalClassMode.value,
+            };
+          }
+        }
+
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Model evaluation failed.');
+
+        renderEvaluationDashboard(data);
+      } catch (err) {
+        evalErrorBox.textContent = err.message || 'Evaluation failed.';
+        evalErrorBox.classList.remove('hidden');
+      } finally {
+        runEvalBtn.disabled = false;
+        runEvalSpinner.classList.add('hidden');
+        runEvalText.textContent = 'Run Evaluation';
+      }
+    });
+
+    function renderEvaluationDashboard(data) {
+      evalResultsContainer.classList.remove('hidden');
+
+      document.getElementById('eval-methodology-text').textContent = data.methodology;
+      document.getElementById('eval-gt-source').textContent = data.ground_truth_source;
+      document.getElementById('eval-meta-badge').textContent =
+        `${data.model_name} • ${data.videos_evaluated} video(s) • ${data.confusion_matrix.total_samples} units`;
+
+      // 4 Score Cards
+      const fmtPct = (v) => `${(Number(v || 0) * 100).toFixed(2)}%`;
+      document.getElementById('metric-accuracy').textContent = fmtPct(data.accuracy);
+      document.getElementById('metric-accuracy-raw').textContent = `score: ${Number(data.accuracy).toFixed(4)}`;
+
+      document.getElementById('metric-precision').textContent = fmtPct(data.precision);
+      document.getElementById('metric-precision-raw').textContent = `score: ${Number(data.precision).toFixed(4)}`;
+
+      document.getElementById('metric-recall').textContent = fmtPct(data.recall);
+      document.getElementById('metric-recall-raw').textContent = `score: ${Number(data.recall).toFixed(4)}`;
+
+      document.getElementById('metric-f1').textContent = fmtPct(data.f1_score);
+      document.getElementById('metric-f1-raw').textContent = `score: ${Number(data.f1_score).toFixed(4)}`;
+
+      // Confusion Matrix Heatmap & Counts
+      const cm = data.confusion_matrix;
+      document.getElementById('cm-heatmap-img').src = cm.heatmap_base64;
+      document.getElementById('cm-tp').textContent = cm.tp;
+      document.getElementById('cm-tn').textContent = cm.tn;
+      document.getElementById('cm-fp').textContent = cm.fp;
+      document.getElementById('cm-fn').textContent = cm.fn;
+
+      const perClassBox = document.getElementById('cm-per-class-box');
+      const perClassList = document.getElementById('cm-per-class-list');
+      if (data.classification_mode === 'multiclass' && cm.per_class && cm.per_class.length) {
+        perClassBox.classList.remove('hidden');
+        perClassList.innerHTML = cm.per_class.map(c => `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-slate-900/70 border border-slate-800">
+            <span class="font-semibold text-slate-200">${escapeHtml(c.label)} (n=${c.support})</span>
+            <span class="font-mono text-[11px] text-slate-300">TP:${c.tp} TN:${c.tn} FP:${c.fp} FN:${c.fn}</span>
+          </div>
+        `).join('');
+      } else {
+        perClassBox.classList.add('hidden');
+      }
+
+      // Per-video summary cards
+      const perVideoList = document.getElementById('eval-per-video-list');
+      perVideoList.innerHTML = (data.per_video_results || []).map(v => `
+        <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-white truncate">${escapeHtml(v.title)}</span>
+            <span class="font-mono text-[10px] text-cyan-300 shrink-0">${v.units_evaluated} units</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400">
+            Acc: ${(v.accuracy * 100).toFixed(1)}% | P: ${(v.precision * 100).toFixed(1)}% | R: ${(v.recall * 100).toFixed(1)}% | F1: ${(v.f1_score * 100).toFixed(1)}%
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed"><span class="text-indigo-300 font-semibold">LaMini-Flan-T5 Summary:</span> ${escapeHtml(v.generated_summary)}</p>
+        </div>
+      `).join('');
+
+      // Actual vs Predicted Table
+      const avpRows = data.actual_vs_predicted || [];
+      document.getElementById('eval-units-count').textContent = `${avpRows.length} evaluated units`;
+      const tbody = document.getElementById('eval-avp-tbody');
+      tbody.innerHTML = avpRows.map((row, idx) => {
+        const badgeClass =
+          row.outcome === 'TP' || row.outcome === 'Correct'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : row.outcome === 'TN'
+              ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+              : row.outcome === 'FP'
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        return `
+          <tr class="hover:bg-slate-900/60">
+            <td class="px-3 py-2 font-mono text-slate-500">${idx + 1}</td>
+            <td class="px-3 py-2 text-slate-300 max-w-[140px] truncate" title="${escapeHtml(row.video_title)}">${escapeHtml(row.video_title)}</td>
+            <td class="px-3 py-2 text-slate-200 max-w-md">${escapeHtml(row.sentence)}</td>
+            <td class="px-3 py-2 font-medium text-slate-200 whitespace-nowrap">${escapeHtml(row.actual_label)}</td>
+            <td class="px-3 py-2 font-medium text-cyan-200 whitespace-nowrap">${escapeHtml(row.predicted_label)}</td>
+            <td class="px-3 py-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${escapeHtml(row.outcome)}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      evalResultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   </script>
 </body>
 </html>

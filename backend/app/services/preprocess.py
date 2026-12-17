@@ -283,6 +283,46 @@ def chunk_text(
     return chunks
 
 
+def trim_incomplete_sentence(text: str) -> str:
+    """Trim trailing incomplete clause when generation stops at max_new_tokens."""
+    cleaned = text.strip()
+    if not cleaned:
+        return ""
+    if cleaned[-1] in ".!?":
+        return cleaned
+
+    last_punct = max(cleaned.rfind("."), cleaned.rfind("!"), cleaned.rfind("?"))
+    if last_punct >= max(20, len(cleaned) // 3):
+        return cleaned[: last_punct + 1].strip()
+    return cleaned + "."
+
+
+_BOILERPLATE_SENTENCE_RE = re.compile(
+    r"^(?:welcome to|today we are talking|good morning|hello|hi everyone)|"
+    r"\b(welcome back|subscribe|thumbs up|like and subscribe|check the links|"
+    r"remember to check|playback speed|let me know in the comments|"
+    r"grab a coffee|see you in the next|office hours|adjust the projector|"
+    r"microphones are working|short break|practice sheet|thank you for watching|"
+    r"thanks for watching|thanks for tuning in|bring your scientific calculators|"
+    r"submitted before friday|good morning class|glad to see you again|"
+    r"this channel brings you|register yourself|press the bell icon|"
+    r"join channel membership|whatsapp channel|telegram channel|"
+    r"want a more organised|want a more organized|best \d+ hashtags)\b",
+    re.IGNORECASE,
+)
+
+
+def filter_boilerplate_sentences(text: str) -> str:
+    """Remove pure channel-greeting/housekeeping sentences so T5 focuses on core content."""
+    sentences = split_sentences(text)
+    if len(sentences) <= 3:
+        return text
+    substantive = [s for s in sentences if not _BOILERPLATE_SENTENCE_RE.search(s)]
+    if len(substantive) >= 3:
+        return " ".join(substantive)
+    return text
+
+
 def distill_long_transcript(
     text: str,
     tokenizer: Any = None,

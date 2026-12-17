@@ -16,18 +16,38 @@ from starlette.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.schemas import (
+    BenchmarkVideoItem,
     DetectLanguageResponse,
     ErrorResponse,
+    EvaluateBatchRequest,
+    EvaluateSingleRequest,
+    EvaluationResponse,
     HealthResponse,
     LanguageInfo,
+    NotesExportRequest,
     PdfExportRequest,
+    StudyNotesRequest,
+    StudyNotesResponse,
     SummarizeRequest,
     SummarizeResponse,
     SummaryStats,
     TranslateRequest,
     TranslateResponse,
 )
-from app.services.pdf_export import generate_summary_pdf, safe_pdf_filename
+from app.services.docx_export import generate_study_notes_docx
+from app.services.evaluation import (
+    compute_summary_accuracy,
+    evaluate_individual_video,
+    evaluate_multiple_videos,
+    list_benchmark_metadata,
+)
+from app.services.notes_generator import generate_study_notes
+from app.services.pdf_export import (
+    generate_study_notes_pdf,
+    generate_summary_pdf,
+    safe_notes_filename,
+    safe_pdf_filename,
+)
 from app.services.preprocess import clean_transcript, distill_long_transcript, extract_bullet_points
 from app.services.summarizer import summarizer_service
 from app.services.translator import (
@@ -257,6 +277,23 @@ def _is_mostly_non_ascii(text: str) -> bool:
     return non_ascii > max(15, len(sample) * 0.15)
 
 
+async def _fetch_transcript_safe_for_video(video_id: str):
+    """Fetch transcript with strict timeout and captionless fallback."""
+    try:
+        return await asyncio.wait_for(
+            run_in_threadpool(fetch_transcript, video_id, "en"),
+            timeout=5.5,
+        )
+    except asyncio.TimeoutError:
+        logger.warning("YouTube transcript fetch timed out (>3.5s) for '%s'; using fast fallback...", video_id)
+        return await run_in_threadpool(fetch_captionless_fallback, video_id)
+    except HTTPException as exc:
+        if exc.status_code in (422, 503):
+            logger.info("Captions unavailable for '%s' (%s); using captionless fallback...", video_id, exc.detail)
+            return await run_in_threadpool(fetch_captionless_fallback, video_id)
+        raise
+
+
 @app.post(
     "/api/summarize",
     response_model=SummarizeResponse,
@@ -317,23 +354,8 @@ async def summarize_video(req: SummarizeRequest):
         summarizer_service.cache.put((video_id, req.length.value, target_lang), payload)
         return SummarizeResponse(**payload)
 
-    async def _fetch_transcript_safe():
-        try:
-            return await asyncio.wait_for(
-                run_in_threadpool(fetch_transcript, video_id, "en"),
-                timeout=3.5,
-            )
-        except asyncio.TimeoutError:
-            logger.warning("YouTube transcript fetch timed out (>3.5s) for '%s'; using fast fallback...", video_id)
-            return await run_in_threadpool(fetch_captionless_fallback, video_id)
-        except HTTPException as exc:
-            if exc.status_code in (422, 503):
-                logger.info("Captions unavailable for '%s' (%s); using captionless fallback...", video_id, exc.detail)
-                return await run_in_threadpool(fetch_captionless_fallback, video_id)
-            raise
-
     raw_segments, metadata = await asyncio.gather(
-        _fetch_transcript_safe(),
+        _fetch_transcript_safe_for_video(video_id),
         run_in_threadpool(fetch_video_metadata, video_id),
     )
 
@@ -378,11 +400,18 @@ async def summarize_video(req: SummarizeRequest):
     # Step 6: Extract 4-6 informative bullet points while text is in English
     bullets_en = extract_bullet_points(summary_en, min_bullets=4, max_bullets=6)
 
-    # Step 7: Compute base English stats and cache base English response
+    # Step 7: Compute base English stats (including real salience-grounding accuracy) and cache base English response
     transcript_words = len(cleaned_transcript.split())
     summary_words_en = len(summary_en.split())
     compression_ratio_en = round(summary_words_en / max(1, transcript_words), 4)
     thumbnail_url = metadata.get("thumbnail") or f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg"
+    accuracy_score_val = await run_in_threadpool(
+        compute_summary_accuracy,
+        model_input_text,
+        summary_en,
+        video_id,
+        metadata.get("title") or "YouTube Video",
+    )
 
     base_payload = {
         "video_id": video_id,
@@ -398,6 +427,7 @@ async def summarize_video(req: SummarizeRequest):
             "compression_ratio": compression_ratio_en,
             "chunks": total_chunks,
             "processing_time_sec": round(time.time() - start_time, 2),
+            "accuracy": accuracy_score_val,
         },
     }
     summarizer_service.cache.put(base_cache_key, base_payload)
@@ -428,6 +458,7 @@ async def summarize_video(req: SummarizeRequest):
         compression_ratio=compression_ratio,
         chunks=total_chunks,
         processing_time_sec=elapsed_sec,
+        accuracy=accuracy_score_val,
     )
 
     response_payload = {
@@ -445,3 +476,175 @@ async def summarize_video(req: SummarizeRequest):
     if auto_mode:
         summarizer_service.cache.put((video_id, req.length.value, "__auto__"), response_payload)
     return SummarizeResponse(**response_payload)
+
+
+# ---------------------------------------------------------------------------
+# Feature 2: Educational Study Notes & PDF / DOCX Export Endpoints
+# ---------------------------------------------------------------------------
+
+@app.post(
+    "/api/study-notes",
+    response_model=StudyNotesResponse,
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid YouTube URL"},
+        404: {"model": ErrorResponse, "description": "Video unavailable or private"},
+        422: {"model": ErrorResponse, "description": "Transcripts unavailable"},
+    },
+    tags=["Study Notes"],
+    summary="Detect educational content and generate structured academic study notes using LaMini-Flan-T5",
+)
+async def create_study_notes(req: StudyNotesRequest):
+    """Extract transcript, verify educational content, and generate structured student study notes."""
+    start_time = time.time()
+    video_id = extract_video_id(req.url)
+
+    raw_segments, metadata = await asyncio.gather(
+        _fetch_transcript_safe_for_video(video_id),
+        run_in_threadpool(fetch_video_metadata, video_id),
+    )
+
+    cleaned_transcript = clean_transcript(raw_segments)
+    if not cleaned_transcript:
+        raise HTTPException(
+            status_code=HTTP_422,
+            detail="Transcript contained no readable spoken dialogue.",
+        )
+
+    notes_input = cleaned_transcript
+    if _is_mostly_non_ascii(cleaned_transcript):
+        distilled_native = distill_long_transcript(
+            cleaned_transcript,
+            tokenizer=summarizer_service.tokenizer,
+            max_input_tokens=settings.MAX_INPUT_TOKENS,
+        )
+        notes_input = await run_in_threadpool(translate_text, distilled_native, "en", "auto")
+
+    result = await run_in_threadpool(
+        generate_study_notes,
+        video_id,
+        metadata.get("title"),
+        notes_input,
+        req.force_generate,
+    )
+
+    thumbnail_url = metadata.get("thumbnail") or f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg"
+    return StudyNotesResponse(
+        video_id=video_id,
+        title=result.get("title") or metadata.get("title"),
+        thumbnail=thumbnail_url,
+        is_educational=result["is_educational"],
+        confidence=result["confidence"],
+        detected_categories=result["detected_categories"],
+        message=result["message"],
+        notes=result["notes"],
+        markdown=result["markdown"],
+        transcript_words=len(cleaned_transcript.split()),
+        processing_time_sec=round(time.time() - start_time, 2),
+    )
+
+
+@app.post(
+    "/api/export-notes-pdf",
+    tags=["Export"],
+    summary="Export structured academic study notes as a formatted A4 PDF",
+)
+async def export_notes_pdf(req: NotesExportRequest):
+    """Generate and stream downloadable PDF study notes."""
+    pdf_bytes = await run_in_threadpool(
+        generate_study_notes_pdf,
+        req.video_id,
+        req.title,
+        req.detected_categories,
+        req.notes,
+    )
+    filename = safe_notes_filename(req.title, req.video_id, "pdf")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.post(
+    "/api/export-notes-docx",
+    tags=["Export"],
+    summary="Export structured academic study notes as a formatted Microsoft Word (.docx) file",
+)
+async def export_notes_docx(req: NotesExportRequest):
+    """Generate and stream downloadable DOCX study notes."""
+    docx_bytes = await run_in_threadpool(
+        generate_study_notes_docx,
+        req.video_id,
+        req.title,
+        req.detected_categories,
+        req.notes,
+    )
+    filename = safe_notes_filename(req.title, req.video_id, "docx")
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Feature 1: Model Evaluation Dashboard Endpoints
+# ---------------------------------------------------------------------------
+
+@app.get(
+    "/api/evaluate/benchmark",
+    response_model=List[BenchmarkVideoItem],
+    tags=["Evaluation"],
+    summary="List annotated benchmark videos available for model evaluation",
+)
+async def get_evaluation_benchmark():
+    """Return metadata for the built-in annotated multi-video evaluation dataset."""
+    items = await run_in_threadpool(list_benchmark_metadata)
+    return [BenchmarkVideoItem(**item) for item in items]
+
+
+@app.post(
+    "/api/evaluate/single",
+    response_model=EvaluationResponse,
+    tags=["Evaluation"],
+    summary="Evaluate LaMini-Flan-T5 on an individual video using Accuracy, Precision, Recall, F1-Score, and Confusion Matrix",
+)
+async def evaluate_single_video_endpoint(req: EvaluateSingleRequest):
+    """Run real LaMini-Flan-T5 evaluation on a single YouTube video or benchmark sample."""
+    try:
+        result = await run_in_threadpool(
+            evaluate_individual_video,
+            req.url,
+            req.reference_summary,
+            req.length,
+            req.classification_mode.value,
+        )
+        return EvaluationResponse(**result)
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=HTTP_422, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/evaluate/batch",
+    response_model=EvaluationResponse,
+    tags=["Evaluation"],
+    summary="Evaluate LaMini-Flan-T5 across multiple videos and compute aggregated classification metrics",
+)
+async def evaluate_batch_videos_endpoint(req: EvaluateBatchRequest):
+    """Run real LaMini-Flan-T5 evaluation across multiple YouTube videos or benchmark items."""
+    try:
+        result = await run_in_threadpool(
+            evaluate_multiple_videos,
+            req.urls,
+            req.use_benchmark,
+            req.reference_summaries,
+            req.length,
+            req.classification_mode.value,
+        )
+        return EvaluationResponse(**result)
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=HTTP_422, detail=str(exc)) from exc
